@@ -1,610 +1,543 @@
-"use client"
+"use client";
 
-import React, { useEffect, useState } from "react"
-import { Navbar } from "@/components/navbar"
-import Footer from "@/components/Footer"
-import { Smartphone, Building2 } from "lucide-react"
+import React, { useEffect, useState } from "react";
+import { Navbar } from "@/components/navbar";
+import Footer from "@/components/Footer";
+import { Smartphone, Building2 } from "lucide-react";
 
 export default function GivePage() {
-  const [heroReady, setHeroReady] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-  const [activeSlide, setActiveSlide] = useState(0)
+  const [heroReady, setHeroReady] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   const givingCategories = [
     { img: "/mission work.webp", label: "Ministry & Outreach" },
     { img: "/comm support.webp", label: "Community Support" },
     { img: "/giveee.jpg", label: "Building & Facilities" },
     { img: "/education support.webp", label: "Education Programs" },
-  ]
+  ];
 
   useEffect(() => {
-    const t = setTimeout(() => setHeroReady(true), 100)
-    return () => clearTimeout(t)
-  }, [])
+    const timer = window.setTimeout(() => setHeroReady(true), 100);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-  // Track viewport width to know when to switch to carousel mode
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 640)
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
-    return () => window.removeEventListener("resize", checkMobile)
-  }, [])
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduceMotion(mediaQuery.matches);
 
-  // Autoplay — only runs once we're in carousel (mobile) mode
+    const handleChange = (event: MediaQueryListEvent) => {
+      setReduceMotion(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
   useEffect(() => {
-    if (!isMobile) return
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % givingCategories.length)
-    }, 3500)
-    return () => clearInterval(interval)
-  }, [isMobile, givingCategories.length])
+    const checkMobile = () => setIsMobile(window.innerWidth <= 640);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile || reduceMotion) return;
+
+    const interval = window.setInterval(() => {
+      setActiveSlide((previous) => (previous + 1) % givingCategories.length);
+    }, 3500);
+
+    return () => window.clearInterval(interval);
+  }, [isMobile, reduceMotion, givingCategories.length]);
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
-        * {
+        .gp,
+        .gp * {
           box-sizing: border-box;
         }
 
         .gp {
-          --blue: #3A4FD8;
-          --blue-lt: #6B83F5;
-          --gold: #C9960A;
-          --gold-lt: #F5C842;
-          --white: #FFFFFF;
-          --cream: #FAF6EF;
-          --cream-deep: #F3EDE2;
-          --ink: #111827;
-          --muted: #111827;
-          --divider: #E8E1D4;
-          --card-border: #E8E1D4;
+          --teal: #025573;
+          --teal-dark: #013d54;
+          --teal-soft: #eaf2f3;
+          --gold: #bf9d5e;
+          --gold-light: #d8bd88;
+          --ink: #252b2d;
+          --muted: #687477;
+          --paper: #fbfaf7;
+          --white: #ffffff;
+          --line: #e5e8e5;
 
-          background: var(--cream);
-          color: var(--ink);
-          font-family: 'Jost', sans-serif;
           min-height: 100vh;
-          position: relative;
           overflow: hidden;
+          color: var(--ink);
+          background: var(--paper);
+          font-family: "DM Sans", sans-serif;
         }
 
-        /* ═══════════════════════════════
-           PHONE RINGING ANIMATION 📞
-        ═══════════════════════════════ */
-        @keyframes phoneRing {
-          0% { transform: rotate(0deg) scale(1); }
-          10% { transform: rotate(-15deg) scale(1.1); }
-          20% { transform: rotate(15deg) scale(1.1); }
-          30% { transform: rotate(-10deg) scale(1.05); }
-          40% { transform: rotate(10deg) scale(1.05); }
-          50% { transform: rotate(-5deg) scale(1); }
-          60% { transform: rotate(5deg) scale(1); }
-          70% { transform: rotate(0deg) scale(1); }
-          100% { transform: rotate(0deg) scale(1); }
+        .gp button:focus-visible,
+        .gp a:focus-visible {
+          outline: 3px solid var(--gold);
+          outline-offset: 4px;
         }
 
-        @keyframes phonePulse {
-          0% { box-shadow: 0 0 0 0 rgba(201, 150, 10, 0.6); }
-          70% { box-shadow: 0 0 0 12px rgba(201, 150, 10, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(201, 150, 10, 0); }
-        }
-
-        .gp-pay-card:first-child .gp-pay-heading svg {
-          animation: phoneRing 2.4s ease-in-out infinite;
-        }
-
-        .ringing-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 0.62rem;
-          font-weight: 600;
-          color: var(--gold);
-          margin-left: 8px;
-        }
-
-        .ringing-badge::before {
-          content: '';
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: var(--gold);
-          animation: phonePulse 1.6s ease-out infinite;
-        }
-
-        /* ═══════════════════════════════
-           SPARKLE ANIMATIONS
-        ═══════════════════════════════ */
-        .sparkle-container {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: 9999;
-          overflow: hidden;
-        }
-
-        .sparkle {
-          position: absolute;
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          opacity: 0;
-          animation: sparkleFloat 5s infinite ease-in-out;
-        }
-
-        .sparkle-sm { width: 4px; height: 4px; }
-        .sparkle-lg { width: 8px; height: 8px; }
-
-        @keyframes sparkleFloat {
-          0% {
-            opacity: 0;
-            transform: translate(0, 0) scale(0) rotate(0deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-          15% {
-            opacity: 1;
-            transform: translate(30px, -40px) scale(1.8) rotate(60deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #3A4FD8);
-            box-shadow: 0 0 25px #6B83F5, 0 0 50px #3A4FD8;
-          }
-          30% {
-            opacity: 0.9;
-            transform: translate(70px, -100px) scale(1.2) rotate(120deg);
-            background: radial-gradient(circle, #fff, #F5C842, #FF6B6B);
-            box-shadow: 0 0 30px #F5C842, 0 0 60px #FF6B6B;
-          }
-          45% {
-            opacity: 0.8;
-            transform: translate(120px, -170px) scale(1.6) rotate(180deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #4ECDC4);
-            box-shadow: 0 0 25px #6B83F5, 0 0 50px #4ECDC4;
-          }
-          60% {
-            opacity: 0.6;
-            transform: translate(180px, -250px) scale(1) rotate(240deg);
-            background: radial-gradient(circle, #fff, #C9960A, #FF6B6B);
-            box-shadow: 0 0 35px #C9960A, 0 0 70px #FF6B6B;
-          }
-          80% {
-            opacity: 0.3;
-            transform: translate(240px, -320px) scale(0.6) rotate(300deg);
-            background: radial-gradient(circle, #fff, #4ECDC4, #3A4FD8);
-            box-shadow: 0 0 20px #4ECDC4, 0 0 40px #3A4FD8;
-          }
-          100% {
-            opacity: 0;
-            transform: translate(300px, -400px) scale(0) rotate(360deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-        }
-
-        .sparkle-twinkle { animation-name: sparkleTwinkle; animation-duration: 4s; }
-
-        @keyframes sparkleTwinkle {
-          0% {
-            opacity: 0;
-            transform: scale(0) rotate(0deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-          15% {
-            opacity: 1;
-            transform: scale(2) rotate(60deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #3A4FD8);
-            box-shadow: 0 0 30px #6B83F5, 0 0 60px #3A4FD8;
-          }
-          30% {
-            opacity: 0.3;
-            transform: scale(0.5) rotate(120deg);
-            background: radial-gradient(circle, #fff, #FF6B6B, #C9960A);
-            box-shadow: 0 0 25px #FF6B6B, 0 0 50px #C9960A;
-          }
-          45% {
-            opacity: 1;
-            transform: scale(1.8) rotate(180deg);
-            background: radial-gradient(circle, #fff, #4ECDC4, #6B83F5);
-            box-shadow: 0 0 35px #4ECDC4, 0 0 70px #6B83F5;
-          }
-          60% {
-            opacity: 0.4;
-            transform: scale(0.7) rotate(240deg);
-            background: radial-gradient(circle, #fff, #F5C842, #FF6B6B);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #FF6B6B;
-          }
-          80% {
-            opacity: 0.8;
-            transform: scale(1.3) rotate(300deg);
-            background: radial-gradient(circle, #fff, #3A4FD8, #4ECDC4);
-            box-shadow: 0 0 30px #3A4FD8, 0 0 60px #4ECDC4;
-          }
-          100% {
-            opacity: 0;
-            transform: scale(0) rotate(360deg);
-            background: radial-gradient(circle, #fff, #C9960A, #F5C842);
-            box-shadow: 0 0 20px #C9960A, 0 0 40px #F5C842;
-          }
-        }
-
-        .sparkle-1 { left: 5%; top: 10%; animation-delay: 0s; }
-        .sparkle-2 { left: 15%; top: 30%; animation-delay: 0.8s; }
-        .sparkle-3 { left: 25%; top: 5%; animation-delay: 1.6s; }
-        .sparkle-4 { left: 35%; top: 45%; animation-delay: 2.4s; }
-        .sparkle-5 { left: 45%; top: 15%; animation-delay: 0.4s; }
-        .sparkle-6 { left: 55%; top: 55%; animation-delay: 1.2s; }
-        .sparkle-7 { left: 65%; top: 8%; animation-delay: 2.0s; }
-        .sparkle-8 { left: 75%; top: 35%; animation-delay: 2.8s; }
-        .sparkle-9 { left: 85%; top: 20%; animation-delay: 0.6s; }
-        .sparkle-10 { left: 92%; top: 50%; animation-delay: 1.4s; }
-        .sparkle-11 { left: 10%; top: 70%; animation-delay: 2.2s; }
-        .sparkle-12 { left: 30%; top: 80%; animation-delay: 0.2s; }
-        .sparkle-13 { left: 50%; top: 90%; animation-delay: 1.0s; }
-        .sparkle-14 { left: 70%; top: 75%; animation-delay: 1.8s; }
-        .sparkle-15 { left: 90%; top: 85%; animation-delay: 2.6s; }
-        .sparkle-16 { left: 20%; top: 60%; animation-delay: 0.5s; }
-        .sparkle-17 { left: 60%; top: 40%; animation-delay: 1.3s; }
-        .sparkle-18 { left: 80%; top: 65%; animation-delay: 2.1s; }
-        .sparkle-19 { left: 40%; top: 25%; animation-delay: 2.9s; }
-        .sparkle-20 { left: 95%; top: 10%; animation-delay: 0.7s; }
-
-        .sparkle-reverse { animation-direction: reverse; }
-        .sparkle-3, .sparkle-8, .sparkle-13, .sparkle-18 { animation-direction: reverse; }
-
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ═══════════════════════════════
-           HERO
-        ═══════════════════════════════ */
         .gp-hero {
           position: relative;
-          padding: 4rem 6rem 2.25rem;
-          background: var(--cream);
-          z-index: 1;
-          border-bottom: 1px solid var(--divider);
+          isolation: isolate;
+          padding: 5.5rem 7vw 4.5rem;
+          background:
+            radial-gradient(ellipse at 88% 10%, rgba(191,157,94,.13), transparent 34%),
+            linear-gradient(115deg, #f7f6f1 0%, #fff 62%, #edf3f2 100%);
+          border-bottom: 1px solid var(--line);
         }
-        @media(max-width:768px) {
-          .gp-hero { padding: 3rem 1.5rem 1.75rem; }
+
+        .gp-hero::after {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          width: 290px;
+          height: 290px;
+          right: 7%;
+          bottom: -145px;
+          border: 1px solid rgba(191,157,94,.25);
+          border-radius: 50%;
+          box-shadow: 0 0 0 24px rgba(191,157,94,.035), 0 0 0 48px rgba(191,157,94,.025);
         }
 
         .gp-hero-inner {
-          max-width: 640px;
+          max-width: 760px;
           opacity: 0;
         }
+
         .gp-hero-ready .gp-hero-inner {
-          animation: fadeUp 0.6s ease 0.1s forwards;
+          animation: gpFadeUp .7s ease .08s forwards;
         }
 
-        .gp-eyebrow {
+        @keyframes gpFadeUp {
+          from { opacity: 0; transform: translateY(18px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gp-eyebrow,
+        .gp-sec-eyebrow {
           display: flex;
           align-items: center;
-          gap: .6rem;
-          font-size: .6rem;
-          font-weight: 600;
-          letter-spacing: .18em;
+          gap: .7rem;
+          margin: 0 0 1rem;
+          color: var(--teal);
+          font-size: .68rem;
+          font-weight: 700;
+          letter-spacing: .17em;
+          line-height: 1.5;
           text-transform: uppercase;
-          color: var(--blue);
-          margin-bottom: 0.9rem;
         }
+
         .gp-eyebrow::before {
-          content: '';
-          display: inline-block;
-          width: 1.5rem;
+          content: "";
+          width: 30px;
           height: 2px;
+          flex: 0 0 30px;
           background: var(--gold);
         }
 
         .gp-hero-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: clamp(2.2rem, 4.6vw, 3.2rem);
-          font-weight: 700;
+          max-width: 700px;
+          margin: 0 0 1.1rem;
+          color: var(--teal-dark);
+          font-family: "Playfair Display", Georgia, serif;
+          font-size: clamp(2.7rem, 6vw, 5rem);
+          font-weight: 500;
+          letter-spacing: -.035em;
           line-height: 1.08;
-          letter-spacing: -0.01em;
-          color: var(--ink);
-          margin-bottom: 0.75rem;
         }
+
         .gp-hero-title .t-gold {
           color: var(--gold);
+          font-style: italic;
         }
 
         .gp-hero-body {
-          font-size: 0.92rem;
-          line-height: 1.65;
+          max-width: 570px;
+          margin: 0;
           color: var(--muted);
-          font-weight: 400;
-          max-width: 52ch;
+          font-size: 1.02rem;
+          line-height: 1.85;
         }
 
-        /* ═══════════════════════════════
-           SCRIPTURE LINE
-        ═══════════════════════════════ */
         .gp-strip {
-          background: var(--gold);
-          padding: 0.85rem 6rem;
-          text-align: center;
           position: relative;
-          z-index: 1;
+          padding: 1.45rem 7vw;
+          background: var(--teal);
+          text-align: center;
         }
-        @media(max-width:768px) { .gp-strip { padding: 0.85rem 1.5rem; } }
+
+        .gp-strip::before,
+        .gp-strip::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          width: 35px;
+          height: 1px;
+          background: rgba(216,189,136,.8);
+        }
+
+        .gp-strip::before { left: 3%; }
+        .gp-strip::after { right: 3%; }
 
         .gp-strip-text {
-          font-family: 'Cormorant Garamond', serif;
+          max-width: 1000px;
+          margin: 0 auto;
+          color: rgba(255,255,255,.95);
+          font-family: "Playfair Display", Georgia, serif;
+          font-size: clamp(.98rem, 1.7vw, 1.2rem);
           font-style: italic;
-          font-size: 0.96rem;
-          color: #fff;
-          margin: 0;
-        }
-        .gp-strip-text span {
-          font-family: 'Jost', sans-serif;
-          font-style: normal;
-          font-size: 0.6rem;
-          font-weight: 600;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.8);
-          margin-left: 0.6rem;
+          line-height: 1.7;
         }
 
-        /* ═══════════════════════════════
-           BODY
-        ═══════════════════════════════ */
-        .gp-body {
-          background: var(--cream-deep);
-          padding: 3rem 6rem 4rem;
-          position: relative;
-          z-index: 1;
+        .gp-strip-text span {
+          display: inline-block;
+          margin-left: .7rem;
+          color: var(--gold-light);
+          font-family: "DM Sans", sans-serif;
+          font-size: .68rem;
+          font-style: normal;
+          font-weight: 700;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+          white-space: nowrap;
         }
-        @media(max-width:768px) { .gp-body { padding: 2.5rem 1.5rem 3rem; } }
+
+        .gp-body {
+          padding: 5rem 7vw 6rem;
+          background: var(--paper);
+        }
 
         .gp-body-inner {
-          max-width: 900px;
+          width: 100%;
+          max-width: 1120px;
           margin: 0 auto;
         }
 
         .gp-sec-eyebrow {
-          font-size: .6rem;
-          font-weight: 600;
-          letter-spacing: .16em;
-          text-transform: uppercase;
-          color: var(--muted);
-          margin-bottom: 0.4rem;
+          margin-bottom: .45rem;
+          color: var(--gold);
         }
 
         .gp-sec-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.7rem;
-          font-weight: 700;
-          color: var(--ink);
-          margin-bottom: 1.25rem;
+          margin: 0 0 1.8rem;
+          color: var(--teal-dark);
+          font-family: "Playfair Display", Georgia, serif;
+          font-size: clamp(1.8rem, 3vw, 2.35rem);
+          font-weight: 500;
+          letter-spacing: -.02em;
         }
 
-        /* ─── Categories — flexbox row on desktop, autoplay carousel on mobile ─── */
+        .gp-impact-section {
+          margin-bottom: 5rem;
+        }
+
         .gp-cat-row {
           overflow: hidden;
-          margin-bottom: 1rem;
+          margin: 0 0 1rem;
         }
 
         .gp-cat-track {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1rem;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 1.4rem;
         }
 
         .gp-cat-item {
-          flex: 1 1 180px;
-          max-width: 240px;
-          text-align: left;
-          background: #fff;
-          border: 1px solid var(--card-border);
-          border-radius: 10px;
+          min-width: 0;
           overflow: hidden;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          background: var(--white);
+          border: 1px solid var(--line);
+          border-radius: 3px;
+          box-shadow: 0 8px 24px rgba(20,48,55,.045);
+          transition: transform .3s ease, box-shadow .3s ease;
         }
+
         .gp-cat-item:hover {
-          border-color: var(--blue-lt);
-          box-shadow: 0 4px 16px rgba(58, 79, 216, 0.08);
+          transform: translateY(-5px);
+          box-shadow: 0 16px 32px rgba(20,48,55,.10);
         }
 
         .gp-cat-img {
-          width: 100%;
-          aspect-ratio: 4 / 3;
-          object-fit: cover;
           display: block;
+          width: 100%;
+          aspect-ratio: 5 / 4;
+          object-fit: cover;
+          background: #e8ece9;
+          transition: transform .5s ease;
+        }
+
+        .gp-cat-item:hover .gp-cat-img {
+          transform: scale(1.035);
         }
 
         .gp-cat-label {
-          font-size: 0.82rem;
-          font-weight: 500;
-          color: var(--ink);
-          padding: 0.75rem 0.9rem;
+          min-height: 66px;
+          display: flex;
+          align-items: center;
+          margin: 0;
+          padding: 1rem 1.1rem;
+          color: var(--teal);
+          font-size: 1rem;
+          font-weight: 600;
+          line-height: 1.4;
         }
 
         .gp-cat-dots {
           display: none;
           justify-content: center;
-          gap: 6px;
-          margin-bottom: 2rem;
+          gap: .25rem;
+          margin: .8rem 0 0;
         }
+
         .gp-cat-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: var(--card-border);
-          transition: background 0.3s ease, width 0.3s ease;
+          display: inline-flex;
+          width: 34px;
+          height: 34px;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          cursor: pointer;
         }
-        .gp-cat-dot.active {
+
+        .gp-cat-dot::before {
+          content: "";
+          width: 7px;
+          height: 7px;
+          border-radius: 10px;
+          background: #c5cfcc;
+          transition: width .25s ease, background .25s ease;
+        }
+
+        .gp-cat-dot.active::before {
+          width: 19px;
           background: var(--gold);
-          width: 16px;
-          border-radius: 3px;
         }
 
-        @media(max-width:640px) {
-          .gp-cat-track {
-            flex-wrap: nowrap;
-            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
-          }
-          .gp-cat-item {
-            flex: 0 0 100%;
-            max-width: 100%;
-          }
-          .gp-cat-dots {
-            display: flex;
-          }
+        .gp-payment-section {
+          padding: 2.4rem;
+          background: var(--white);
+          border: 1px solid var(--line);
+          border-top: 3px solid var(--gold);
+          box-shadow: 0 12px 35px rgba(20,48,55,.045);
         }
 
-        /* ─── Payment methods — flexbox row, cards grow evenly ─── */
         .gp-pay-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 1rem;
-          margin-bottom: 1.25rem;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 2.5rem;
         }
 
         .gp-pay-card {
-          flex: 1 1 260px;
-          background: #fff;
-          border: 1px solid var(--card-border);
-          border-radius: 10px;
-          padding: 1.5rem 1.6rem;
+          min-width: 0;
+          padding: .4rem 0 .2rem;
+        }
+
+        .gp-pay-card + .gp-pay-card {
+          padding-left: 2.5rem;
+          border-left: 1px solid var(--line);
         }
 
         .gp-pay-heading {
           display: flex;
           align-items: center;
-          gap: 0.55rem;
-          font-size: 0.78rem;
-          font-weight: 600;
-          color: var(--ink);
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin-bottom: 1.1rem;
-          padding-bottom: 0.9rem;
-          border-bottom: 1px solid var(--divider);
+          flex-wrap: wrap;
+          gap: .65rem;
+          margin: 0 0 1.5rem;
+          padding-bottom: 1rem;
+          color: var(--teal);
+          border-bottom: 1px solid var(--line);
+          font-family: "Playfair Display", Georgia, serif;
+          font-size: 1.45rem;
+          font-weight: 500;
         }
+
         .gp-pay-heading svg {
-          width: 17px;
-          height: 17px;
+          width: 20px;
+          height: 20px;
           color: var(--gold);
           flex-shrink: 0;
         }
 
-        .gp-pay-row-label {
-          font-size: 0.68rem;
-          font-weight: 500;
-          color: var(--muted);
+        .ringing-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: .45rem;
+          margin-left: auto;
+          padding: .3rem .65rem;
+          color: #38684e;
+          background: #edf5ef;
+          border-radius: 30px;
+          font-family: "DM Sans", sans-serif;
+          font-size: .65rem;
+          font-weight: 700;
+          letter-spacing: .06em;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin: 0 0 0.15rem;
+        }
+
+        .ringing-badge::before {
+          content: "";
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #4d9367;
+        }
+
+        .gp-pay-row-label {
+          margin: 0 0 .35rem;
+          color: var(--muted);
+          font-size: .7rem;
+          font-weight: 700;
+          letter-spacing: .1em;
+          text-transform: uppercase;
         }
 
         .gp-pay-value {
-          font-family: 'DM Mono', 'Courier New', monospace;
-          font-size: 1.2rem;
-          font-weight: 600;
-          color: var(--ink);
-          letter-spacing: 0.01em;
-          margin: 0 0 0.85rem;
+          margin: 0 0 .45rem;
+          color: var(--teal-dark);
+          font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+          font-weight: 700;
+          letter-spacing: .015em;
+          overflow-wrap: anywhere;
         }
-        .gp-pay-value:last-child { margin-bottom: 0; }
 
         .gp-pay-line {
-          font-size: 0.88rem;
+          margin: 0 0 1.25rem;
           color: var(--ink);
+          font-size: 1.05rem;
           font-weight: 600;
-          margin: 0 0 0.85rem;
         }
 
         .gp-pay-sub {
-          font-size: 0.74rem;
-          font-weight: 500;
+          margin: 0 0 1.2rem;
           color: var(--muted);
-          margin: -0.6rem 0 0.85rem;
+          font-size: .88rem;
+          line-height: 1.5;
         }
 
         .gp-ref-note {
-          font-size: 0.8rem;
-          line-height: 1.65;
+          margin: 2rem 0 0;
+          padding: 1rem 1.2rem;
           color: var(--muted);
-          border-left: 2px solid var(--gold);
-          padding: 0 0 0 1rem;
-          margin-bottom: 3rem;
+          background: #f7f5ef;
+          border-left: 3px solid var(--gold);
+          font-size: .9rem;
+          line-height: 1.8;
         }
-        .gp-ref-note em { color: var(--ink); font-style: italic; font-weight: 500; }
+
+        .gp-ref-note em {
+          color: var(--teal);
+          font-style: normal;
+          font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+          .gp-hero { padding: 4.5rem 5vw 3.5rem; }
+          .gp-body { padding: 4rem 5vw 5rem; }
+          .gp-cat-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .gp-cat-img { aspect-ratio: 16 / 10; }
+        }
+
+        @media (max-width: 640px) {
+          .gp-hero { padding: 3.5rem 1.35rem 3rem; }
+          .gp-hero::after {
+            width: 180px;
+            height: 180px;
+            right: -75px;
+            bottom: -90px;
+          }
+          .gp-hero-title { font-size: clamp(2.5rem, 12vw, 3.5rem); }
+          .gp-hero-body { font-size: .95rem; }
+          .gp-strip { padding: 1.2rem 1.35rem; }
+          .gp-strip::before,
+          .gp-strip::after { display: none; }
+          .gp-strip-text span { display: block; margin: .55rem 0 0; }
+          .gp-body { padding: 3.2rem 1.25rem 4rem; }
+          .gp-impact-section { margin-bottom: 3.5rem; }
+          .gp-cat-track {
+            display: flex;
+            gap: 0;
+            transition: transform .6s cubic-bezier(.65, 0, .35, 1);
+          }
+          .gp-cat-item {
+            flex: 0 0 100%;
+            max-width: 100%;
+          }
+          .gp-cat-img { aspect-ratio: 16 / 9; }
+          .gp-cat-label { min-height: 60px; }
+          .gp-cat-dots { display: flex; }
+          .gp-payment-section { padding: 1.5rem 1.2rem; }
+          .gp-pay-grid { grid-template-columns: 1fr; gap: 1.7rem; }
+          .gp-pay-card + .gp-pay-card {
+            padding: 1.6rem 0 0;
+            border-top: 1px solid var(--line);
+            border-left: 0;
+          }
+          .gp-pay-heading { font-size: 1.3rem; }
+          .gp-ref-note { margin-top: 1.5rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .gp-hero-inner { opacity: 1; animation: none !important; }
+          .gp-cat-track,
+          .gp-cat-item,
+          .gp-cat-img { transition: none !important; }
+          .gp-cat-item:hover { transform: none; }
+        }
       `}</style>
 
       <div className={`gp ${heroReady ? "gp-hero-ready" : ""}`}>
-        {/* SPARKLE CONTAINER */}
-        <div className="sparkle-container">
-          <div className="sparkle sparkle-1 sparkle-sm"></div>
-          <div className="sparkle sparkle-3 sparkle-lg"></div>
-          <div className="sparkle sparkle-4 sparkle-sm"></div>
-          <div className="sparkle sparkle-5 sparkle-lg"></div>
-          <div className="sparkle sparkle-6 sparkle-sm"></div>
-          <div className="sparkle sparkle-8 sparkle-lg"></div>
-          <div className="sparkle sparkle-9 sparkle-sm"></div>
-          <div className="sparkle sparkle-10 sparkle-lg"></div>
-          <div className="sparkle sparkle-11 sparkle-sm"></div>
-          <div className="sparkle sparkle-13 sparkle-lg"></div>
-          <div className="sparkle sparkle-14 sparkle-sm"></div>
-          <div className="sparkle sparkle-15 sparkle-lg"></div>
-          <div className="sparkle sparkle-16 sparkle-sm"></div>
-          <div className="sparkle sparkle-18 sparkle-lg"></div>
-          <div className="sparkle sparkle-19 sparkle-sm"></div>
-          <div className="sparkle sparkle-20 sparkle-lg"></div>
-
-          <div className="sparkle sparkle-3 sparkle-reverse sparkle-lg"></div>
-          <div className="sparkle sparkle-8 sparkle-reverse sparkle-sm"></div>
-          <div className="sparkle sparkle-13 sparkle-reverse sparkle-lg"></div>
-          <div className="sparkle sparkle-18 sparkle-reverse sparkle-sm"></div>
-        </div>
-
         <Navbar />
 
-        {/* HERO */}
         <section className="gp-hero">
           <div className="gp-hero-inner">
-            <p className="gp-eyebrow">Hour of Grace Believers Ministry International</p>
+            <p className="gp-eyebrow">
+              Hour of Grace Believers Ministry International
+            </p>
             <h1 className="gp-hero-title">
               Give With a <span className="t-gold">Cheerful Heart</span>
             </h1>
             <p className="gp-hero-body">
               Your generosity fuels the mission — supporting worship, outreach,
-              and the work of God's Kingdom in our community and beyond.
+              and the work of God&apos;s Kingdom in our community and beyond.
             </p>
           </div>
         </section>
 
-        {/* SCRIPTURE LINE */}
         <div className="gp-strip">
           <p className="gp-strip-text">
-            "Each of you should give what you have decided in your heart to give,
-            not reluctantly or under compulsion, for God loves a cheerful giver."
+            &quot;Each of you should give what you have decided in your heart to
+            give, not reluctantly or under compulsion, for God loves a cheerful
+            giver.&quot;
             <span>2 Corinthians 9:7</span>
           </p>
         </div>
 
-        {/* BODY */}
         <section className="gp-body">
           <div className="gp-body-inner">
-            {/* Where Your Gift Goes */}
-            <div>
+            <div className="gp-impact-section">
               <p className="gp-sec-eyebrow">Impact</p>
-              <h2 className="gp-sec-title" style={{ fontSize: "1.3rem" }}>
-                Where Your Gift Goes
-              </h2>
+              <h2 className="gp-sec-title">Where Your Gift Goes</h2>
 
               <div className="gp-cat-row">
                 <div
                   className="gp-cat-track"
                   style={{
-                    transform: isMobile ? `translateX(-${activeSlide * 100}%)` : "none",
+                    transform: isMobile
+                      ? `translateX(-${activeSlide * 100}%)`
+                      : "none",
                   }}
                 >
                   {givingCategories.map(({ img, label }) => (
@@ -616,51 +549,58 @@ export default function GivePage() {
                 </div>
               </div>
 
-              <div className="gp-cat-dots">
-                {givingCategories.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`gp-cat-dot ${i === activeSlide ? "active" : ""}`}
+              <div className="gp-cat-dots" aria-label="Giving categories">
+                {givingCategories.map((category, index) => (
+                  <button
+                    key={category.label}
+                    type="button"
+                    aria-label={`Show ${category.label}`}
+                    aria-current={index === activeSlide ? "true" : undefined}
+                    onClick={() => setActiveSlide(index)}
+                    className={`gp-cat-dot ${
+                      index === activeSlide ? "active" : ""
+                    }`}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Make a Donation */}
             <div>
               <p className="gp-sec-eyebrow">Payment Details</p>
               <h2 className="gp-sec-title">Make a Donation</h2>
 
-              <div className="gp-pay-grid">
-                <div className="gp-pay-card">
-                  <p className="gp-pay-heading">
-                    <Smartphone size={17} />
-                    Mobile Money
-                    <span className="ringing-badge">Active</span>
-                  </p>
-                  <p className="gp-pay-row-label">Phone Number</p>
-                  <p className="gp-pay-value">0246 819 964</p>
-                  <p className="gp-pay-sub">Apostle Prince Ofosu Hene</p>
+              <div className="gp-payment-section">
+                <div className="gp-pay-grid">
+                  <div className="gp-pay-card">
+                    <p className="gp-pay-heading">
+                      <Smartphone size={20} aria-hidden="true" />
+                      Mobile Money
+                      <span className="ringing-badge">Active</span>
+                    </p>
+                    <p className="gp-pay-row-label">Phone Number</p>
+                    <p className="gp-pay-value">0246 819 964</p>
+                    <p className="gp-pay-sub">Apostle Prince Ofosu Hene</p>
+                  </div>
+
+                  <div className="gp-pay-card">
+                    <p className="gp-pay-heading">
+                      <Building2 size={20} aria-hidden="true" />
+                      Bank Transfer
+                    </p>
+                    <p className="gp-pay-row-label">Bank</p>
+                    <p className="gp-pay-line">Stanbic Bank</p>
+                    <p className="gp-pay-row-label">Account Number</p>
+                    <p className="gp-pay-value">9040002232337</p>
+                    <p className="gp-pay-sub">Prince Ofosu Hene</p>
+                  </div>
                 </div>
 
-                <div className="gp-pay-card">
-                  <p className="gp-pay-heading">
-                    <Building2 size={17} />
-                    Bank Transfer
-                  </p>
-                  <p className="gp-pay-row-label">Bank</p>
-                  <p className="gp-pay-line">Stanbic Bank</p>
-                  <p className="gp-pay-row-label">Account Number</p>
-                  <p className="gp-pay-value">9040002232337</p>
-                  <p className="gp-pay-sub">Prince Ofosu Hene</p>
-                </div>
+                <p className="gp-ref-note">
+                  Please include the donation type in your reference — e.g.{" "}
+                  <em>Tithe</em>, <em>Offering</em>, <em>Building Fund</em>, or{" "}
+                  <em>Missions</em>.
+                </p>
               </div>
-
-              <p className="gp-ref-note">
-                Please include the donation type in your reference — e.g.{" "}
-                <em>Tithe</em>, <em>Offering</em>, <em>Building Fund</em>, or{" "}
-                <em>Missions</em>.
-              </p>
             </div>
           </div>
         </section>
@@ -668,5 +608,5 @@ export default function GivePage() {
         <Footer />
       </div>
     </>
-  )
+  );
 }

@@ -153,6 +153,61 @@ export function Navbar() {
               </span>
             </Link>
 
+            {/* Rotating Santa / Christmas tree */}
+            <div className="hgbmi-spin-scene shrink-0" aria-hidden="true">
+              <div className="hgbmi-spin-inner">
+                <img
+                  src="/santa.gif"
+                  alt=""
+                  className="hgbmi-spin-face"
+                />
+                <img
+                  src="/chri.png"
+                  alt=""
+                  className="hgbmi-spin-face hgbmi-spin-back"
+                />
+              </div>
+            </div>
+            <style>{`
+              .hgbmi-spin-scene {
+                width: 84px;
+                height: 92px;
+                perspective: 800px;
+              }
+              .hgbmi-spin-inner {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                transform-style: preserve-3d;
+                animation: hgbmi-spin 12s linear infinite;
+              }
+              .hgbmi-spin-face {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+              }
+              .hgbmi-spin-back {
+                transform: rotateY(180deg);
+              }
+              @keyframes hgbmi-spin {
+                from { transform: rotateY(0deg); }
+                to { transform: rotateY(360deg); }
+              }
+              @media (max-width: 640px) {
+                .hgbmi-spin-scene {
+                  width: 56px;
+                  height: 64px;
+                }
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .hgbmi-spin-inner { animation: none; }
+              }
+            `}</style>
+
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-4">
               <NavigationMenu>

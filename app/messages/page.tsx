@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Navbar } from '@/components/navbar'
 import Footer from '@/components/Footer'
 import { Play, Pause, Volume2, VolumeX, Headphones } from 'lucide-react'
@@ -35,6 +35,7 @@ function TelegramIcon({ size = 16 }: { size?: number }) {
       viewBox="0 0 24 24"
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
     >
       <path d="M21.94 3.64c.26.19.4.51.36.83l-2.66 15.4c-.09.53-.65.83-1.14.62l-4.6-1.9-2.32 2.28c-.28.28-.72.28-1.02.02-.15-.13-.24-.32-.24-.52l.02-3.86 8.06-7.7c.13-.13.02-.36-.16-.32L7.9 13.4l-3.98-1.24c-.55-.17-.6-.94-.07-1.18L20.9 3.5c.34-.15.75-.1 1.04.14z" />
     </svg>
@@ -57,506 +58,106 @@ export default function MessagesPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap');
-
-        * { box-sizing: border-box; }
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
         .mp {
-          --blue:    #3A4FD8;
-          --blue-lt: #6B83F5;
-          --gold:    #C9960A;
-          --gold-lt: #F5C842;
-          --white:   #FFFFFF;
-          --cream:   #FAF6EF;
-          --cream-deep: #F3EDE2;
-          --ink:     #111827;
-          --divider: #E8E1D4;
-          background: var(--cream);
+          --blue: #025573;
+          --blue-hv: #036b8e;
+          --blue-lt: #e8f2f5;
+          --blue-dk: #023d53;
+          --gold: #bf9d5e;
+          --gold-lt: #d9bd86;
+          --bg: #ffffff;
+          --bg-deep: #f5f7f7;
+          --surface: #ffffff;
+          --surface-2: #f7f9f9;
+          --ink: #212326;
+          --muted: #69757a;
+          --line: #e2e8e9;
+          background: var(--bg);
           color: var(--ink);
-          font-family: 'Jost', sans-serif;
+          font-family: 'DM Sans', sans-serif;
           min-height: 100vh;
         }
+        .mp * { box-sizing: border-box; }
+        .mp a:focus-visible, .mp button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .65; } }
 
-        @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-        @keyframes pulse  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-
-        /* ═══════════════════════════════
-           HERO
-        ═══════════════════════════════ */
         .mp-hero {
-          position: relative;
-          width: 100%;
-          min-height: 68vh;
-          background: var(--cream);
-          overflow: hidden;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
+          position: relative; width: 100%; min-height: 570px; overflow: hidden;
+          display: flex; flex-direction: column; justify-content: center;
+          background: linear-gradient(112deg, #f8faf9 0%, #eef4f4 58%, #e5eff1 100%);
         }
-
-        .mp-hero-svg {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-        }
-
-        .mp-hero-text {
-          position: relative;
-          z-index: 5;
-          padding: 6rem 0 4rem 6rem;
-          max-width: 600px;
-          opacity: 0;
-        }
-        .mp-hero-ready .mp-hero-text { animation: fadeUp 0.8s ease 0.15s forwards; }
-        @media(max-width:768px){ .mp-hero-text{ padding: 5rem 0 3rem 1.5rem; max-width:92vw; } }
-
-        .mp-eyebrow {
-          display: flex;
-          align-items: center;
-          gap: .75rem;
-          font-size: .62rem;
-          font-weight: 600;
-          letter-spacing: .22em;
-          text-transform: uppercase;
-          color: var(--blue);
-          margin-bottom: 1.25rem;
-        }
-        .mp-eyebrow::before {
-          content:'';
-          display:inline-block;
-          width:2rem; height:2px;
-          background:var(--gold);
-        }
-
-        .mp-hero-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: clamp(3.8rem, 8vw, 7.5rem);
-          font-weight: 700;
-          line-height: 0.92;
-          letter-spacing: -0.02em;
-          color: var(--ink);
-          margin-bottom: 1.5rem;
-        }
+        .mp-hero::after { content: ''; position: absolute; width: 560px; height: 560px; border: 1px solid rgba(2,85,115,.13); border-radius: 50%; right: 7%; top: 50%; transform: translateY(-50%); box-shadow: 0 0 0 42px rgba(2,85,115,.025), 0 0 0 84px rgba(2,85,115,.02); }
+        .mp-hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .35; }
+        .mp-hero-text { position: relative; z-index: 5; padding: 7rem 7vw 6rem; max-width: 760px; opacity: 0; }
+        .mp-hero-ready .mp-hero-text { animation: fadeUp .8s ease .12s forwards; }
+        .mp-eyebrow, .mp-sec-label { display: flex; align-items: center; gap: .75rem; font-size: .68rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; color: var(--blue); margin: 0 0 1.3rem; }
+        .mp-eyebrow::before, .mp-sec-label::before { content: ''; display: inline-block; width: 2rem; height: 2px; background: var(--gold); }
+        .mp-hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 7.5vw, 6.7rem); font-weight: 600; line-height: .98; letter-spacing: -.035em; color: var(--ink); margin: 0 0 1.6rem; }
         .mp-hero-title .t-blue { color: var(--blue); font-style: italic; }
         .mp-hero-title .t-gold { color: var(--gold); }
+        .mp-hero-body { font-size: 1.04rem; line-height: 1.85; color: var(--muted); font-weight: 400; max-width: 48ch; margin: 0 0 2rem; }
+        .mp-hero-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .mp-mute-btn, .mp-telegram-btn { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 49px; padding: .85rem 1.55rem; border-radius: 2px; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: transform .2s, background .2s, color .2s, box-shadow .2s; text-decoration: none; }
+        .mp-mute-btn { background: var(--blue); color: #fff; border: 1px solid var(--blue); box-shadow: 0 9px 22px rgba(2,85,115,.15); }
+        .mp-mute-btn:hover { background: var(--blue-dk); transform: translateY(-2px); }
+        .mp-telegram-btn { background: transparent; color: var(--blue); border: 1px solid var(--gold); }
+        .mp-telegram-btn:hover { background: var(--gold); color: #fff; transform: translateY(-2px); }
+        .mp-hero-deco { position: absolute; right: 13%; top: 50%; transform: translateY(-50%); z-index: 3; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .mp-hero-ready .mp-hero-deco { animation: fadeIn 1s ease .55s forwards; }
+        .mp-hero-deco-icon { color: rgba(2,85,115,.38); display: block; }
+        .mp-hero-deco-label { font-size: .68rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+        @media(max-width:900px) { .mp-hero-deco { display: none; } .mp-hero::after { right: -28%; opacity: .6; } }
+        @media(max-width:768px) { .mp-hero { min-height: 520px; } .mp-hero-text { padding: 6rem 1.5rem 4rem; max-width: 95vw; } .mp-hero-title { font-size: clamp(3.2rem, 14vw, 5rem); } }
 
-        .mp-hero-body {
-          font-size: 1rem;
-          line-height: 1.75;
-          color: var(--ink);
-          font-weight: 300;
-          max-width: 44ch;
-          margin-bottom: 2rem;
-        }
-
-        .mp-hero-actions {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          flex-wrap: wrap;
-        }
-
-        .mp-mute-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: .6rem;
-          background: var(--blue);
-          color: #fff;
-          font-size: .75rem;
-          font-weight: 600;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          padding: .85rem 2rem;
-          border: none;
-          cursor: pointer;
-          border-radius: 2px;
-          transition: background .2s, transform .2s;
-        }
-        .mp-mute-btn:hover { background: #2535b8; transform: translateY(-2px); }
-
-        .mp-telegram-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: .6rem;
-          background: transparent;
-          color: var(--ink);
-          font-size: .75rem;
-          font-weight: 600;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          padding: .85rem 2rem;
-          border: 1.5px solid var(--gold);
-          cursor: pointer;
-          border-radius: 2px;
-          transition: background .2s, color .2s, transform .2s;
-          text-decoration: none;
-        }
-        .mp-telegram-btn:hover {
-          background: var(--gold);
-          color: #fff;
-          transform: translateY(-2px);
-        }
-
-        /* Decorative headphone icon — right side above ribbon */
-        .mp-hero-deco {
-          position: absolute;
-          right: 6rem;
-          top: 50%;
-          transform: translateY(-50%);
-          z-index: 3;
-          opacity: 0;
-          pointer-events: none;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 1rem;
-        }
-        .mp-hero-ready .mp-hero-deco { animation: fadeIn 1s ease 0.7s forwards; }
-        @media(max-width:900px){ .mp-hero-deco{ display:none; } }
-
-        .mp-hero-deco-icon {
-          color: var(--divider);
-          display: block;
-        }
-        .mp-hero-deco-label {
-          font-size: .62rem;
-          font-weight: 600;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: var(--ink);
-        }
-
-        /* ═══════════════════════════════
-           TELEGRAM CALLOUT
-        ═══════════════════════════════ */
-        .mp-telegram-banner {
-          position: relative;
-          background: var(--blue);
-          padding: 2.5rem 6rem;
-        }
-        @media(max-width:768px){ .mp-telegram-banner{ padding: 2rem 1.5rem; } }
-
-        .mp-telegram-banner-inner {
-          display: flex;
-          align-items: center;
-          gap: 1.75rem;
-          max-width: 1200px;
-          margin: 0 auto;
-        }
-        @media(max-width:768px){
-          .mp-telegram-banner-inner{ flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-        }
-
-        .mp-telegram-banner-icon {
-          flex-shrink: 0;
-          width: 52px;
-          height: 52px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.14);
-          border: 1.5px solid rgba(255,255,255,0.4);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #fff;
-        }
-
+        .mp-telegram-banner { position: relative; background: var(--blue); border-top: 3px solid var(--gold); border-bottom: 1px solid rgba(255,255,255,.18); padding: 2.35rem 7vw; }
+        .mp-telegram-banner-inner { display: flex; align-items: center; gap: 1.5rem; max-width: 1240px; margin: 0 auto; }
+        .mp-telegram-banner-icon { flex-shrink: 0; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; color: #fff; }
         .mp-telegram-banner-text { flex: 1; }
+        .mp-telegram-banner-title { font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 600; color: #fff; margin: 0 0 .35rem; }
+        .mp-telegram-banner-body { font-size: .92rem; font-weight: 400; line-height: 1.7; color: rgba(255,255,255,.82); max-width: 58ch; margin: 0; }
+        .mp-telegram-banner .mp-telegram-btn { flex-shrink: 0; border-color: var(--gold-lt); color: var(--blue-dk); background: var(--gold-lt); }
+        .mp-telegram-banner .mp-telegram-btn:hover { background: #fff; border-color: #fff; color: var(--blue); }
+        @media(max-width:768px) { .mp-telegram-banner { padding: 2rem 1.5rem; } .mp-telegram-banner-inner { flex-direction: column; align-items: flex-start; gap: 1.1rem; } .mp-telegram-banner .mp-telegram-btn { width: 100%; } }
 
-        .mp-telegram-banner-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: #fff;
-          margin-bottom: .35rem;
-        }
-
-        .mp-telegram-banner-body {
-          font-size: .88rem;
-          font-weight: 300;
-          line-height: 1.6;
-          color: rgba(255,255,255,0.88);
-          max-width: 56ch;
-        }
-
-        .mp-telegram-banner .mp-telegram-btn {
-          flex-shrink: 0;
-          border-color: var(--gold-lt);
-          color: #fff;
-          background: var(--gold);
-        }
-        .mp-telegram-banner .mp-telegram-btn:hover {
-          background: #b3860a;
-          color: #fff;
-        }
-        @media(max-width:768px){
-          .mp-telegram-banner .mp-telegram-btn{ width: 100%; justify-content: center; }
-        }
-
-        /* ═══════════════════════════════
-           GRID SECTION
-        ═══════════════════════════════ */
-        .mp-grid-section {
-          position: relative;
-          background: var(--cream-deep);
-          padding: 5rem 6rem 6rem;
-          overflow: hidden;
-        }
-        @media(max-width:768px){ .mp-grid-section{ padding: 3rem 1.5rem 4rem; } }
-
-        .mp-grid-svg {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-        }
-
-        .mp-grid-inner { position: relative; z-index: 1; }
-
-        .mp-section-head {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          margin-bottom: 2.5rem;
-          padding-bottom: 1.5rem;
-          border-bottom: 1.5px solid var(--divider);
-        }
-
-        .mp-sec-label {
-          font-size: .62rem;
-          font-weight: 600;
-          letter-spacing: .22em;
-          text-transform: uppercase;
-          color: var(--blue);
-          display: flex;
-          align-items: center;
-          gap: .6rem;
-          margin-bottom: .75rem;
-        }
-        .mp-sec-label::before {
-          content:'';
-          display:inline-block;
-          width:1.75rem; height:2px;
-          background:var(--gold);
-        }
-
-        .mp-sec-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 2.4rem;
-          font-weight: 700;
-          line-height: 1.08;
-          color: var(--ink);
-        }
-
-        .mp-big-num {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 5.5rem;
-          font-weight: 700;
-          color: var(--divider);
-          line-height: 1;
-        }
-
-        /* ── Cards grid ── */
-        .mp-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.5px;
-          background: var(--divider);
-        }
-        @media(max-width:900px){ .mp-grid{ grid-template-columns: repeat(2,1fr); } }
-        @media(max-width:560px){ .mp-grid{ grid-template-columns: 1fr; } }
-
-        .mp-card {
-          background: #fff;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-          transition: background .25s, transform .2s;
-          position: relative;
-        }
-        .mp-card:hover { background: #F0F3FF; transform: translateY(-3px); }
-        .mp-card::after {
-          content: '';
-          position: absolute;
-          bottom: 0; left: 0;
-          width: 0; height: 3px;
-          background: var(--blue);
-          transition: width .35s ease;
-        }
-        .mp-card:hover::after { width: 100%; }
-
-        /* Thumbnail / play area */
-        .mp-card-thumb {
-          position: relative;
-          height: 180px;
-          background-image: url(/father.jpg);
-          background-size: cover;
-          background-position: center;
-          flex-shrink: 0;
-          overflow: hidden;
-        }
-        .mp-card-thumb-overlay {
-          position: absolute;
-          inset: 0;
-          background: rgba(26,36,140,0.55);
-          transition: background .25s;
-        }
-        .mp-card:hover .mp-card-thumb-overlay { background: rgba(26,36,140,0.65); }
-
-        .mp-card-play {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 2;
-          cursor: pointer;
-          border: none;
-          background: none;
-        }
-
-        .mp-play-circle {
-          width: 56px;
-          height: 56px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.15);
-          border: 2px solid rgba(255,255,255,0.7);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: background .2s, transform .2s;
-          backdrop-filter: blur(4px);
-        }
-        .mp-card-play:hover .mp-play-circle {
-          background: var(--blue);
-          border-color: var(--blue);
-          transform: scale(1.1);
-        }
+        .mp-grid-section { position: relative; background: var(--bg-deep); padding: 5.5rem 7vw 6.5rem; overflow: hidden; }
+        .mp-grid-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .5; }
+        .mp-grid-inner { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; }
+        .mp-section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.8rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+        .mp-sec-label { margin-bottom: .75rem; }
+        .mp-sec-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 600; line-height: 1.1; color: var(--ink); margin: 0; }
+        .mp-big-num { font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 600; color: rgba(2,85,115,.18); line-height: 1; }
+        .mp-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3rem 2rem; }
+        @media(max-width:950px) { .mp-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2.5rem 1.5rem; } }
+        @media(max-width:600px) { .mp-grid-section { padding: 3.5rem 1.25rem 4.5rem; } .mp-grid { grid-template-columns: 1fr; gap: 2.5rem; } .mp-big-num { font-size: 3.5rem; } }
+        .mp-card { background: transparent; display: flex; flex-direction: column; position: relative; min-width: 0; }
+        .mp-card-thumb { position: relative; aspect-ratio: 16/9; background-image: url('/father.jpg'); background-size: cover; background-position: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 12px 30px rgba(25,48,55,.09); transition: filter .25s, transform .25s; }
+        .mp-card:hover .mp-card-thumb { filter: brightness(1.04); transform: translateY(-3px); }
+        .mp-card-thumb-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,30,42,.06), rgba(0,30,42,.4)); transition: background .25s; }
+        .mp-card:hover .mp-card-thumb-overlay { background: linear-gradient(180deg, rgba(0,30,42,.02), rgba(2,85,115,.28)); }
+        .mp-card-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; cursor: pointer; border: none; background: none; }
+        .mp-play-circle { width: 66px; height: 66px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s, border-color .2s; backdrop-filter: blur(5px); }
+        .mp-card-play:hover .mp-play-circle { background: var(--blue); border-color: #fff; transform: scale(1.08); }
         .mp-play-circle svg { color: #fff; }
-
-        /* Playing indicator badge */
-        .mp-playing-badge {
-          position: absolute;
-          top: .75rem;
-          left: .75rem;
-          z-index: 3;
-          background: var(--gold);
-          color: #fff;
-          font-size: .58rem;
-          font-weight: 700;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          padding: .3rem .7rem;
-          border-radius: 2px;
-          display: flex;
-          align-items: center;
-          gap: .4rem;
-        }
-        .mp-playing-dot {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: #fff;
-          animation: pulse 1s ease-in-out infinite;
-        }
-
-        /* Duration badge */
-        .mp-duration-badge {
-          position: absolute;
-          bottom: .75rem;
-          right: .75rem;
-          z-index: 3;
-          background: rgba(0,0,0,0.55);
-          color: #fff;
-          font-size: .65rem;
-          font-weight: 500;
-          padding: .25rem .65rem;
-          border-radius: 2px;
-          backdrop-filter: blur(4px);
-        }
-
-        /* Card body */
-        .mp-card-body {
-          padding: 1.5rem 1.75rem 1.75rem;
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .mp-card-index {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.6rem;
-          font-weight: 700;
-          color: var(--divider);
-          line-height: 1;
-          margin-bottom: .6rem;
-        }
-
-        .mp-card-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.15rem;
-          font-weight: 700;
-          color: var(--ink);
-          line-height: 1.3;
-          margin-bottom: .5rem;
-          flex: 1;
-        }
-
-        .mp-card-meta {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          font-size: .72rem;
-          color: var(--ink);
-          font-weight: 500;
-          letter-spacing: .04em;
-          text-transform: uppercase;
-          margin-top: .75rem;
-        }
-
-        .mp-card-type {
-          display: flex;
-          align-items: center;
-          gap: .4rem;
-          color: var(--blue);
-        }
-
-        /* Audio player */
-        .mp-audio-wrap {
-          margin-top: 1rem;
-          padding-top: 1rem;
-          border-top: 1.5px solid var(--divider);
-        }
-        .mp-audio-wrap audio {
-          width: 100%;
-          height: 36px;
-          accent-color: var(--blue);
-        }
-
-        /* Empty state */
-        .mp-empty {
-          text-align: center;
-          padding: 5rem 2rem;
-          color: var(--ink);
-        }
-        .mp-empty-icon {
-          font-size: 4rem;
-          margin-bottom: 1rem;
-          opacity: .4;
-        }
-        .mp-empty-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 2rem;
-          font-weight: 700;
-          color: var(--ink);
-          margin-bottom: .5rem;
-        }
-        .mp-empty p {
-          color: var(--ink);
-        }
-      `}</style>
+        .mp-playing-badge { position: absolute; top: .75rem; left: .75rem; z-index: 3; background: var(--gold); color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .4rem .7rem; border-radius: 2px; display: flex; align-items: center; gap: .45rem; }
+        .mp-playing-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1s ease-in-out infinite; }
+        .mp-duration-badge { position: absolute; bottom: .75rem; right: .75rem; z-index: 3; background: rgba(20,35,40,.78); color: #fff; font-size: .7rem; font-weight: 600; padding: .3rem .65rem; border-radius: 2px; backdrop-filter: blur(4px); }
+        .mp-card-body { padding: 1.15rem 0 0; flex: 1; display: flex; flex-direction: column; }
+        .mp-card-index { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600; color: var(--gold); line-height: 1; margin: 0 0 .6rem; }
+        .mp-card-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 600; color: var(--blue); line-height: 1.3; margin: 0 0 .6rem; flex: 1; }
+        .mp-card-meta { display: flex; align-items: center; justify-content: flex-start; gap: 1rem; font-size: .86rem; color: var(--muted); font-weight: 500; margin-top: .2rem; }
+        .mp-card-type { display: flex; align-items: center; gap: .4rem; color: var(--muted); text-transform: capitalize; }
+        .mp-audio-wrap { margin-top: 1rem; padding: 1rem; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(25,48,55,.05); }
+        .mp-audio-wrap audio { width: 100%; height: 42px; accent-color: var(--blue); }
+        .mp-empty { text-align: center; padding: 5rem 2rem; color: var(--muted); }
+        .mp-empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: .55; color: var(--blue); }
+        .mp-empty-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 600; color: var(--ink); margin: 0 0 .5rem; }
+        .mp-empty p { color: var(--muted); }
+        @media(prefers-reduced-motion:reduce) { .mp-playing-dot { animation: none !important; } .mp-hero-ready .mp-hero-text, .mp-hero-ready .mp-hero-deco { animation-duration: .01s !important; animation-delay: 0s !important; } .mp-card, .mp-play-circle, .mp-card-thumb { transition: none; } }
+        `}</style>
 
       <div className="mp">
         <Navbar />
@@ -570,12 +171,13 @@ export default function MessagesPage() {
             viewBox="0 0 1440 580"
             preserveAspectRatio="xMidYMid slice"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             <defs>
               <linearGradient id="mpRib" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%"   stopColor="#7B93F8" />
+                <stop offset="0%"   stopColor="#5B76EC" />
                 <stop offset="40%"  stopColor="#3A4FD8" />
-                <stop offset="100%" stopColor="#1E2D9E" />
+                <stop offset="100%" stopColor="#141E78" />
               </linearGradient>
             </defs>
             <path
@@ -606,12 +208,12 @@ export default function MessagesPage() {
                 Q 662 330, 422 368
                 Q  162 408, -100 478 Z
               "
-              fill="rgba(255,255,255,0.18)"
+              fill="rgba(255,255,255,0.16)"
             />
           </svg>
 
           {/* Decorative headphones icon */}
-          <div className="mp-hero-deco">
+          <div className="mp-hero-deco" aria-hidden="true">
             <Headphones className="mp-hero-deco-icon" size={160} strokeWidth={0.8} />
             <span className="mp-hero-deco-label">Sermons</span>
           </div>
@@ -629,10 +231,10 @@ export default function MessagesPage() {
               Click on any message to start listening.
             </p>
             <div className="mp-hero-actions">
-              <button className="mp-mute-btn" onClick={toggleMute}>
+              <button className="mp-mute-btn" onClick={toggleMute} aria-pressed={isMuted}>
                 {isMuted
-                  ? <><VolumeX size={16} /> Unmute All</>
-                  : <><Volume2 size={16} /> Mute All</>
+                  ? <><VolumeX size={16} aria-hidden="true" /> Unmute All</>
+                  : <><Volume2 size={16} aria-hidden="true" /> Mute All</>
                 }
               </button>
             </div>
@@ -673,11 +275,12 @@ export default function MessagesPage() {
             viewBox="0 0 1440 500"
             preserveAspectRatio="xMidYMid slice"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             <defs>
               <linearGradient id="mpGRib" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%"   stopColor="#3A4FD8" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#3A4FD8" stopOpacity="0.03" />
+                <stop offset="0%"   stopColor="#5B76EC" stopOpacity="0.20" />
+                <stop offset="100%" stopColor="#5B76EC" stopOpacity="0.05" />
               </linearGradient>
             </defs>
             <path d="M-80 380 Q360 310 720 330 Q1080 350 1540 240 L1540 295 Q1080 405 720 385 Q360 365 -80 435 Z" fill="url(#mpGRib)" />
@@ -689,14 +292,14 @@ export default function MessagesPage() {
                 <p className="mp-sec-label">Library</p>
                 <h2 className="mp-sec-title">All Messages</h2>
               </div>
-              <span className="mp-big-num">
+              <span className="mp-big-num" aria-label={`${sampleMediaFiles.length} messages`}>
                 {String(sampleMediaFiles.length).padStart(2, '0')}
               </span>
             </div>
 
             {sampleMediaFiles.length > 0 ? (
               <div className="mp-grid">
-                {sampleMediaFiles.map((file, i) => (
+                {sampleMediaFiles.map((file) => (
                   <div key={file.id} className="mp-card">
 
                     {/* Thumbnail / play */}
@@ -715,7 +318,7 @@ export default function MessagesPage() {
                       <button
                         className="mp-card-play"
                         onClick={() => togglePlay(file.id)}
-                        aria-label={playingId === file.id ? "Pause" : "Play"}
+                        aria-label={`${playingId === file.id ? "Pause" : "Play"} ${file.title}`}
                       >
                         <span className="mp-play-circle">
                           {playingId === file.id
@@ -728,13 +331,10 @@ export default function MessagesPage() {
 
                     {/* Body */}
                     <div className="mp-card-body">
-                      <span className="mp-card-index">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
                       <p className="mp-card-title">{file.title}</p>
                       <div className="mp-card-meta">
                         <span className="mp-card-type">
-                          <Headphones size={13} />
+                          <Headphones size={13} aria-hidden="true" />
                           {file.type}
                         </span>
                         <span>{file.duration}</span>

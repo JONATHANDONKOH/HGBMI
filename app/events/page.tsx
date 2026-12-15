@@ -1,27 +1,71 @@
-'use client'
+"use client";
 
-import React, { useEffect, useState, useRef } from "react"
-import { Navbar } from "@/components/navbar"
-import Footer from "@/components/Footer"
+import React, { useEffect, useRef, useState } from "react";
+import { Navbar } from "@/components/navbar";
+import Footer from "@/components/Footer";
 
-/* ═══════════════════════════════════════════
-   MOST RECENT EVENT (now a past event)
-   - Image lives in /public
-═══════════════════════════════════════════ */
+/*
+ * HGBMI Events Page
+ * Visual direction: refined ministry / institutional layout with a warm white
+ * canvas, deep teal-blue accents, muted gold details, generous spacing and
+ * restrained scroll animations.
+ *
+ * Keep event images in the public folder:
+ *   /public/chri.png
+ *   /public/allnievent.jpeg
+ *   /public/alabi.jpeg
+ */
+
 const EVENT = {
-  image: "/allnievent.jpeg",
-  title: "Event Title",
-  tagline: "A powerful time of worship, the Word, and fellowship. Thank you to everyone who joined us.",
-  dateLabel: "23 October 2026",
-  timeLabel: "10:00 PM",
+  image: "/chri.png",
+  title: "Christmas 2026",
+  tagline:
+    "Join us this Christmas season for carols, celebration, and the Word — four days of worship, joy, and fellowship with the HGBMI family.",
+  dateLabel: "24 – 31 December 2026",
   venue: "Hour of Grace Believers Ministry International",
-  category: "Fellowship",
-}
+  category: "Christmas",
+};
 
-/* ═══════════════════════════════════════════
-   MORE PAST EVENTS — add new ones to this list
-═══════════════════════════════════════════ */
+const SCHEDULE = [
+  {
+    weekday: "Thursday",
+    date: "24 December",
+    title: "Christmas Carols Night",
+    time: "6:00 PM",
+    period: "Evening",
+  },
+  {
+    weekday: "Friday",
+    date: "25 December",
+    title: "Christmas Service",
+    time: "9:00 AM",
+    period: "Morning Service",
+  },
+  {
+    weekday: "Saturday",
+    date: "26 December",
+    title: "Games",
+    time: "8:30 AM",
+    period: "Morning",
+  },
+  {
+    weekday: "Thursday",
+    date: "31 December",
+    title: "31st Night",
+    time: "9:00 PM",
+    period: "Night",
+  },
+];
+
 const PAST_EVENTS = [
+  {
+    image: "/allnievent.jpeg",
+    alt: "Past church event — October fellowship flyer",
+    tag: "Past Event",
+    title: "October",
+    accent: "Fellowship",
+    text: "A powerful time of worship, the Word, and fellowship on 23 October 2026. Thank you to everyone who joined us.",
+  },
   {
     image: "/alabi.jpeg",
     alt: "Past church event — moment of worship and fellowship",
@@ -30,937 +74,1043 @@ const PAST_EVENTS = [
     accent: "Gathering",
     text: "A look back at a recent moment of worship and fellowship — the community coming together in faith, joy, and unity. Every gathering here is a testimony of God's grace.",
   },
-]
+];
+
+const CalendarIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="17" rx="1.5" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+const ArrowIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
 
 export default function EventsPage() {
-  const [ready, setReady] = useState(false)
-  const [isVisible, setIsVisible] = useState({
-    story: false,
-    image: false,
-    detail: false,
-    past: false,
-  })
-
-  const storyRef = useRef(null)
-  const imageRef = useRef(null)
-  const detailRef = useRef(null)
-  const pastRef = useRef(null)
+  const [visibleSections, setVisibleSections] = useState({});
+  const sectionRefs = useRef([]);
 
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 100)
-    return () => clearTimeout(t)
-  }, [])
+    const elements = sectionRefs.current.filter(Boolean);
 
-  useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
+      setVisibleSections({ story: true, flyer: true, schedule: true, past: true });
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.target === storyRef.current) {
-            setIsVisible((prev) => ({ ...prev, story: entry.isIntersecting }))
+          if (entry.isIntersecting) {
+            const sectionName = entry.target.dataset.reveal;
+            setVisibleSections((current) => ({
+              ...current,
+              [sectionName]: true,
+            }));
+            observer.unobserve(entry.target);
           }
-          if (entry.target === imageRef.current) {
-            setIsVisible((prev) => ({ ...prev, image: entry.isIntersecting }))
-          }
-          if (entry.target === detailRef.current) {
-            setIsVisible((prev) => ({ ...prev, detail: entry.isIntersecting }))
-          }
-          if (entry.target === pastRef.current) {
-            setIsVisible((prev) => ({ ...prev, past: entry.isIntersecting }))
-          }
-        })
+        });
       },
       {
-        threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px",
+        threshold: 0.12,
+        rootMargin: "0px 0px -40px 0px",
       }
-    )
+    );
 
-    if (storyRef.current) observer.observe(storyRef.current)
-    if (imageRef.current) observer.observe(imageRef.current)
-    if (detailRef.current) observer.observe(detailRef.current)
-    if (pastRef.current) observer.observe(pastRef.current)
+    elements.forEach((element) => observer.observe(element));
 
-    return () => {
-      if (storyRef.current) observer.unobserve(storyRef.current)
-      if (imageRef.current) observer.unobserve(imageRef.current)
-      if (detailRef.current) observer.unobserve(detailRef.current)
-      if (pastRef.current) observer.unobserve(pastRef.current)
+    return () => observer.disconnect();
+  }, []);
+
+  const registerSection = (element, name) => {
+    if (element) {
+      element.dataset.reveal = name;
+      if (!sectionRefs.current.includes(element)) {
+        sectionRefs.current.push(element);
+      }
     }
-  }, [])
+  };
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-        * { box-sizing: border-box; }
-
-        .ep {
-          --blue:     #3A4FD8;
-          --blue-mid: #5068E8;
-          --blue-lt:  #5169E0;
-          --blue-dk:  #1E2D9E;
-          --gold:     #C9960A;
-          --gold-lt:  #F5C842;
-          --white:    #FFFFFF;
-          --cream:    #FAF6EF;
-          --cream-deep: #F3EDE2;
-          --ink:      #111827;
-          --muted:    #6B7280;
-          --divider:  #E8E1D4;
-          background: var(--cream);
-          color: var(--ink);
-          font-family: 'Jost', sans-serif;
-          min-height: 100vh;
-          position: relative;
-          overflow: hidden;
+        .hgbmi-events,
+        .hgbmi-events * {
+          box-sizing: border-box;
         }
 
-        /* ═══════════════════════════════
-           SPARKLE ANIMATIONS WITH COLOR CHANGE ✨🌈
-        ═══════════════════════════════ */
-        .sparkle-container {
-          position: fixed;
+        .hgbmi-events {
+          --ministry-blue: #025573;
+          --ministry-blue-dark: #013d54;
+          --ministry-blue-soft: #eaf2f5;
+          --ministry-gold: #bf9d5e;
+          --ministry-gold-light: #e7d5b3;
+          --ink: #212326;
+          --muted: #666d72;
+          --paper: #ffffff;
+          --paper-soft: #f9f9fb;
+          --line: #e6e8e9;
+          color: var(--ink);
+          background: var(--paper);
+          min-height: 100vh;
+          overflow: hidden;
+          font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+        }
+
+        .hgbmi-events a {
+          color: inherit;
+        }
+
+        .hgbmi-events a:focus-visible {
+          outline: 3px solid var(--ministry-gold);
+          outline-offset: 4px;
+        }
+
+        .he-container {
+          width: min(1240px, calc(100% - 64px));
+          margin: 0 auto;
+        }
+
+        .he-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          margin: 0 0 22px;
+          color: var(--ministry-blue);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .19em;
+          line-height: 1.5;
+          text-transform: uppercase;
+        }
+
+        .he-eyebrow::before {
+          content: "";
+          width: 34px;
+          height: 2px;
+          background: var(--ministry-gold);
+          flex: 0 0 auto;
+        }
+
+        .he-display {
+          margin: 0;
+          color: var(--ink);
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: clamp(42px, 5.3vw, 68px);
+          font-weight: 600;
+          letter-spacing: -.045em;
+          line-height: 1.08;
+        }
+
+        .he-display em {
+          color: var(--ministry-blue);
+          font-style: normal;
+        }
+
+        .he-lead {
+          max-width: 570px;
+          margin: 24px 0 0;
+          color: var(--muted);
+          font-size: 16px;
+          line-height: 1.9;
+        }
+
+        .he-reveal {
+          opacity: 0;
+          transform: translateY(28px);
+          transition:
+            opacity .8s cubic-bezier(.2,.75,.25,1),
+            transform .8s cubic-bezier(.2,.75,.25,1);
+        }
+
+        .he-reveal.is-visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        /* Hero */
+        .he-hero {
+          position: relative;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(380px, .92fr);
+          min-height: 690px;
+          background: var(--paper-soft);
+        }
+
+        .he-hero-copy {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          align-items: center;
+          padding: 92px max(48px, calc((100vw - 1240px) / 2)) 92px
+            max(32px, calc((100vw - 1240px) / 2));
+        }
+
+        .he-hero-copy-inner {
+          width: 100%;
+          max-width: 610px;
+        }
+
+        .he-hero-title {
+          max-width: 620px;
+        }
+
+        .he-hero-description {
+          max-width: 540px;
+          margin: 25px 0 0;
+          color: #626a70;
+          font-size: 16px;
+          line-height: 1.9;
+        }
+
+        .he-event-callout {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          max-width: 500px;
+          margin-top: 28px;
+          padding: 15px 18px;
+          border-left: 3px solid var(--ministry-gold);
+          background: #fff;
+          box-shadow: 0 8px 28px rgba(25, 43, 52, .055);
+        }
+
+        .he-callout-mark {
+          display: grid;
+          width: 34px;
+          height: 34px;
+          flex: 0 0 auto;
+          place-items: center;
+          border-radius: 50%;
+          background: var(--ministry-blue-soft);
+          color: var(--ministry-blue);
+        }
+
+        .he-event-callout p {
+          margin: 0;
+          color: #4e565b;
+          font-size: 13px;
+          line-height: 1.6;
+        }
+
+        .he-event-callout strong {
+          color: var(--ministry-blue);
+          font-weight: 700;
+        }
+
+        .he-meta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 26px 38px;
+          margin-top: 34px;
+          padding-top: 25px;
+          border-top: 1px solid #dfe3e5;
+        }
+
+        .he-meta-item {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+        }
+
+        .he-meta-label {
+          color: #81888c;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .15em;
+          text-transform: uppercase;
+        }
+
+        .he-meta-value {
+          color: var(--ink);
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .he-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 34px;
+        }
+
+        .he-button {
+          display: inline-flex;
+          min-height: 52px;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 0 24px;
+          border: 1px solid var(--ministry-blue);
+          border-radius: 2px;
+          background: var(--ministry-blue);
+          color: #fff !important;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .12em;
+          text-decoration: none;
+          text-transform: uppercase;
+          transition: background .25s ease, color .25s ease, transform .25s ease;
+        }
+
+        .he-button:hover {
+          transform: translateY(-2px);
+          background: var(--ministry-blue-dark);
+          border-color: var(--ministry-blue-dark);
+        }
+
+        .he-button-outline {
+          background: transparent;
+          color: var(--ministry-blue) !important;
+        }
+
+        .he-button-outline:hover {
+          background: var(--ministry-blue);
+          color: #fff !important;
+        }
+
+        .he-hero-media {
+          position: relative;
+          display: flex;
+          min-height: 600px;
+          align-items: center;
+          justify-content: center;
+          padding: 70px 8% 70px 7%;
+          overflow: hidden;
+          background:
+            radial-gradient(ellipse at 50% 45%, rgba(191,157,94,.18), transparent 55%),
+            linear-gradient(145deg, #e9eff1 0%, #dce7eb 100%);
+        }
+
+        .he-hero-media::before {
+          position: absolute;
           top: 0;
           left: 0;
-          width: 100%;
+          width: 5px;
           height: 100%;
-          pointer-events: none;
-          z-index: 9999;
-          overflow: hidden;
+          background: var(--ministry-gold);
+          content: "";
         }
 
-        .sparkle {
-          position: absolute;
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          opacity: 0;
-          animation: sparkleFloat 5s infinite ease-in-out;
-        }
-
-        .sparkle-sm { width: 4px; height: 4px; }
-        .sparkle-lg { width: 8px; height: 8px; }
-
-        @keyframes sparkleFloat {
-          0% {
-            opacity: 0;
-            transform: translate(0, 0) scale(0) rotate(0deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-          15% {
-            opacity: 1;
-            transform: translate(30px, -40px) scale(1.8) rotate(60deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #3A4FD8);
-            box-shadow: 0 0 25px #6B83F5, 0 0 50px #3A4FD8;
-          }
-          30% {
-            opacity: 0.9;
-            transform: translate(70px, -100px) scale(1.2) rotate(120deg);
-            background: radial-gradient(circle, #fff, #F5C842, #FF6B6B);
-            box-shadow: 0 0 30px #F5C842, 0 0 60px #FF6B6B;
-          }
-          45% {
-            opacity: 0.8;
-            transform: translate(120px, -170px) scale(1.6) rotate(180deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #4ECDC4);
-            box-shadow: 0 0 25px #6B83F5, 0 0 50px #4ECDC4;
-          }
-          60% {
-            opacity: 0.6;
-            transform: translate(180px, -250px) scale(1) rotate(240deg);
-            background: radial-gradient(circle, #fff, #C9960A, #FF6B6B);
-            box-shadow: 0 0 35px #C9960A, 0 0 70px #FF6B6B;
-          }
-          80% {
-            opacity: 0.3;
-            transform: translate(240px, -320px) scale(0.6) rotate(300deg);
-            background: radial-gradient(circle, #fff, #4ECDC4, #3A4FD8);
-            box-shadow: 0 0 20px #4ECDC4, 0 0 40px #3A4FD8;
-          }
-          100% {
-            opacity: 0;
-            transform: translate(300px, -400px) scale(0) rotate(360deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-        }
-
-        .sparkle-twinkle {
-          animation-name: sparkleTwinkle;
-          animation-duration: 4s;
-        }
-
-        @keyframes sparkleTwinkle {
-          0% {
-            opacity: 0;
-            transform: scale(0) rotate(0deg);
-            background: radial-gradient(circle, #fff, #F5C842, #C9960A);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #C9960A;
-          }
-          15% {
-            opacity: 1;
-            transform: scale(2) rotate(60deg);
-            background: radial-gradient(circle, #fff, #6B83F5, #3A4FD8);
-            box-shadow: 0 0 30px #6B83F5, 0 0 60px #3A4FD8;
-          }
-          30% {
-            opacity: 0.3;
-            transform: scale(0.5) rotate(120deg);
-            background: radial-gradient(circle, #fff, #FF6B6B, #C9960A);
-            box-shadow: 0 0 25px #FF6B6B, 0 0 50px #C9960A;
-          }
-          45% {
-            opacity: 1;
-            transform: scale(1.8) rotate(180deg);
-            background: radial-gradient(circle, #fff, #4ECDC4, #6B83F5);
-            box-shadow: 0 0 35px #4ECDC4, 0 0 70px #6B83F5;
-          }
-          60% {
-            opacity: 0.4;
-            transform: scale(0.7) rotate(240deg);
-            background: radial-gradient(circle, #fff, #F5C842, #FF6B6B);
-            box-shadow: 0 0 20px #F5C842, 0 0 40px #FF6B6B;
-          }
-          80% {
-            opacity: 0.8;
-            transform: scale(1.3) rotate(300deg);
-            background: radial-gradient(circle, #fff, #3A4FD8, #4ECDC4);
-            box-shadow: 0 0 30px #3A4FD8, 0 0 60px #4ECDC4;
-          }
-          100% {
-            opacity: 0;
-            transform: scale(0) rotate(360deg);
-            background: radial-gradient(circle, #fff, #C9960A, #F5C842);
-            box-shadow: 0 0 20px #C9960A, 0 0 40px #F5C842;
-          }
-        }
-
-        .sparkle-reverse { animation-direction: reverse; }
-
-        .sparkle-1 { left: 5%; top: 10%; animation-delay: 0s; }
-        .sparkle-2 { left: 15%; top: 30%; animation-delay: 0.8s; }
-        .sparkle-3 { left: 25%; top: 5%; animation-delay: 1.6s; }
-        .sparkle-4 { left: 35%; top: 45%; animation-delay: 2.4s; }
-        .sparkle-5 { left: 45%; top: 15%; animation-delay: 0.4s; }
-        .sparkle-6 { left: 55%; top: 55%; animation-delay: 1.2s; }
-        .sparkle-7 { left: 65%; top: 8%; animation-delay: 2.0s; }
-        .sparkle-8 { left: 75%; top: 35%; animation-delay: 2.8s; }
-        .sparkle-9 { left: 85%; top: 20%; animation-delay: 0.6s; }
-        .sparkle-10 { left: 92%; top: 50%; animation-delay: 1.4s; }
-        .sparkle-11 { left: 10%; top: 70%; animation-delay: 2.2s; }
-        .sparkle-12 { left: 30%; top: 80%; animation-delay: 0.2s; }
-        .sparkle-13 { left: 50%; top: 90%; animation-delay: 1.0s; }
-        .sparkle-14 { left: 70%; top: 75%; animation-delay: 1.8s; }
-        .sparkle-15 { left: 90%; top: 85%; animation-delay: 2.6s; }
-        .sparkle-16 { left: 20%; top: 60%; animation-delay: 0.5s; }
-        .sparkle-17 { left: 60%; top: 40%; animation-delay: 1.3s; }
-        .sparkle-18 { left: 80%; top: 65%; animation-delay: 2.1s; }
-        .sparkle-19 { left: 40%; top: 25%; animation-delay: 2.9s; }
-        .sparkle-20 { left: 95%; top: 10%; animation-delay: 0.7s; }
-
-        .sparkle-3, .sparkle-8, .sparkle-13, .sparkle-18 { animation-direction: reverse; }
-
-        @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
-        @keyframes zoomIn  { from{opacity:0;transform:scale(1.05)} to{opacity:1;transform:scale(1)} }
-        @keyframes pulseDot {
-          0%   { box-shadow: 0 0 0 0 rgba(58,79,216,0.55); }
-          70%  { box-shadow: 0 0 0 10px rgba(58,79,216,0); }
-          100% { box-shadow: 0 0 0 0 rgba(58,79,216,0); }
-        }
-        @keyframes floatCard {
-          0%, 100% { transform: translateY(0); }
-          50%      { transform: translateY(-8px); }
-        }
-        @keyframes shine {
-          0%   { transform: translateX(-120%) skewX(-20deg); }
-          60%  { transform: translateX(260%) skewX(-20deg); }
-          100% { transform: translateX(260%) skewX(-20deg); }
-        }
-
-        /* ═══════════════════════════════
-           SCROLL ANIMATIONS
-        ═══════════════════════════════ */
-        .scroll-animate,
-        .scroll-animate-scale,
-        .scroll-animate-right,
-        .scroll-animate-left {
-          opacity: 0;
-          transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .scroll-animate.visible,
-        .scroll-animate-scale.visible,
-        .scroll-animate-right.visible,
-        .scroll-animate-left.visible { opacity: 1; }
-
-        .scroll-animate.visible { transform: translateY(0); }
-        .scroll-animate:not(.visible) { transform: translateY(60px); }
-
-        .scroll-animate-scale.visible { transform: scale(1); }
-        .scroll-animate-scale:not(.visible) { transform: scale(0.92); }
-
-        .scroll-animate-right.visible { transform: translateX(0); }
-        .scroll-animate-right:not(.visible) { transform: translateX(-50px); }
-
-        .scroll-animate-left.visible { transform: translateX(0); }
-        .scroll-animate-left:not(.visible) { transform: translateX(50px); }
-
-        /* ═══════════════════════════════
-           TOP SECTION — story + flyer, side by side
-        ═══════════════════════════════ */
-        .ep-main {
+        .he-image-frame {
           position: relative;
-          min-height: 88vh;
-          display: grid;
-          grid-template-columns: 1.05fr 1fr;
-          overflow: hidden;
           z-index: 1;
-        }
-        @media(max-width:900px){
-          .ep-main { grid-template-columns: 1fr; min-height: auto; }
-        }
-
-        /* ── Left: story panel ── */
-        .ep-story {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          padding: 5rem 4rem 5rem 6rem;
-          background:
-            radial-gradient(circle at 0% 0%, rgba(201,150,10,0.10), transparent 45%),
-            var(--cream);
-        }
-        @media(max-width:900px){
-          .ep-story { padding: 3rem 1.75rem; order: 2; }
-        }
-
-        .ep-story-inner { max-width: 540px; opacity: 0; }
-        .ep-ready .ep-story-inner { animation: fadeUp 0.75s ease 0.1s forwards; }
-
-        .ep-eyebrow {
-          display: flex;
-          align-items: center;
-          gap: .6rem;
-          font-size: .6rem;
-          font-weight: 600;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: var(--blue);
-          margin-bottom: 1.1rem;
-        }
-        .ep-eyebrow::before {
-          content: '';
-          display: inline-block;
-          width: 1.75rem; height: 2px;
-          background: var(--gold);
-        }
-
-        .ep-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: clamp(2.6rem, 4.4vw, 4.2rem);
-          font-weight: 700;
-          line-height: 1.02;
-          letter-spacing: -0.02em;
-          color: var(--ink);
-          margin-bottom: 1.1rem;
-        }
-        .ep-title .t-blue { color: var(--blue); font-style: italic; }
-        .ep-title .t-gold {
-          background: linear-gradient(145deg, var(--gold), #b8860b);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-
-        .ep-desc {
-          font-size: 0.95rem;
-          line-height: 1.75;
-          color: var(--ink);
-          font-weight: 400;
-          margin-bottom: 1.5rem;
-        }
-
-        .ep-notice {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.6rem;
-          padding: 0.65rem 1.1rem;
-          background: var(--cream-deep);
-          border: 1px solid var(--divider);
-          border-left: 3px solid var(--gold);
-          border-radius: 4px;
-          margin-bottom: 1.5rem;
-        }
-        .ep-notice-dot {
-          width: 8px; height: 8px;
-          border-radius: 50%;
-          background: var(--blue);
-          flex-shrink: 0;
-          animation: pulseDot 1.8s infinite;
-        }
-        .ep-notice-text { font-size: 0.82rem; color: var(--ink); font-weight: 400; }
-        .ep-notice-text b { color: var(--blue); font-weight: 600; }
-
-        /* ── Countdown ── */
-        .ep-countdown {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 0.75rem;
-          max-width: 380px;
-          margin-bottom: 1.75rem;
-        }
-        .ep-count-box {
-          background: linear-gradient(160deg, var(--blue-mid), var(--blue-dk));
-          color: #fff;
-          border-radius: 8px;
-          padding: 0.85rem 0.25rem 0.7rem;
-          text-align: center;
-          box-shadow: 0 14px 26px -14px rgba(58,79,216,0.7);
-          position: relative;
-          overflow: hidden;
-        }
-        .ep-count-box::after {
-          content: '';
-          position: absolute;
-          top: 0; left: 0;
-          width: 40%; height: 100%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
-          animation: shine 5s ease-in-out infinite;
-        }
-        .ep-count-num {
-          display: block;
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 2rem;
-          font-weight: 700;
-          line-height: 1;
-          color: var(--gold-lt);
-        }
-        .ep-count-label {
-          display: block;
-          margin-top: 0.35rem;
-          font-size: 0.55rem;
-          font-weight: 500;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.85);
-        }
-
-        /* ── Meta row ── */
-        .ep-meta {
-          display: grid;
-          grid-template-columns: repeat(3, auto);
-          justify-content: start;
-          gap: 2rem;
-          padding-top: 1.25rem;
-          border-top: 1.5px solid var(--divider);
-        }
-        @media(max-width:520px){
-          .ep-meta { grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; }
-        }
-        .ep-meta-item { display: flex; flex-direction: column; gap: 0.25rem; }
-        .ep-meta-label {
-          font-size: 0.58rem;
-          font-weight: 600;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: var(--blue);
-        }
-        .ep-meta-value { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
-
-        /* ── Buttons ── */
-        .ep-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-        .ep-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          padding: 0.8rem 1.5rem;
-          font-family: 'Jost', sans-serif;
-          font-size: 0.72rem;
-          font-weight: 600;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          text-decoration: none;
-          border-radius: 3px;
-          border: 1.5px solid var(--blue);
-          cursor: pointer;
-          transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
-        }
-        .ep-btn-primary {
-          background: linear-gradient(135deg, var(--blue-mid), var(--blue));
-          color: #fff;
-          box-shadow: 0 12px 24px -12px rgba(58,79,216,0.8);
-        }
-        .ep-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -12px rgba(58,79,216,0.9); }
-        .ep-btn-ghost { background: transparent; color: var(--blue); }
-        .ep-btn-ghost:hover { background: var(--blue); color: #fff; transform: translateY(-2px); }
-
-        /* ── Right: flyer panel ── */
-        .ep-frame {
-          position: relative;
-          overflow: hidden;
-          background: linear-gradient(160deg, var(--blue-mid) 0%, var(--blue) 45%, var(--blue-dk) 100%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 4.5rem 3.5rem 4.5rem 5.5rem;
-        }
-        @media(max-width:900px){
-          .ep-frame { order: 1; min-height: 46vh; padding: 4.5rem 1.75rem 2.5rem; }
-        }
-
-        .ep-frame-bg {
-          position: absolute;
-          inset: -30px;
-          background-size: cover;
-          background-position: center;
-          filter: blur(34px) saturate(1.2);
-          opacity: 0.35;
-          transform: scale(1.1);
-        }
-
-        .ep-frame-glow {
-          position: absolute;
-          width: 420px; height: 420px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(245,200,66,0.35), transparent 65%);
-          top: 50%; left: 50%;
-          transform: translate(-50%, -50%);
-          pointer-events: none;
-        }
-
-        .ep-flyer {
-          position: relative;
-          z-index: 2;
-          max-width: 100%;
-          width: 100%;
-          max-width: 430px;
-          border-radius: 6px;
+          width: min(100%, 465px);
           padding: 10px;
           background: #fff;
-          box-shadow: 0 40px 70px -25px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.4);
-          opacity: 0;
+          box-shadow: 0 28px 75px rgba(24, 47, 57, .18);
+          animation: heFloat 7s ease-in-out infinite;
         }
-        .ep-ready .ep-flyer {
-          animation: zoomIn 1.1s ease 0.1s forwards, floatCard 6s ease-in-out 1.3s infinite;
+
+        .he-image-frame::after {
+          position: absolute;
+          z-index: -1;
+          top: 22px;
+          right: -22px;
+          bottom: -22px;
+          left: 22px;
+          border: 1px solid rgba(191,157,94,.75);
+          content: "";
         }
-        .ep-flyer-img {
+
+        .he-event-image {
           display: block;
           width: 100%;
-          height: auto;
-          max-height: 72vh;
+          max-height: 610px;
+          aspect-ratio: 4 / 5;
           object-fit: contain;
-          border-radius: 3px;
+          background: #f3f3f3;
         }
-        .ep-flyer::after {
-          content: '';
+
+        .he-image-caption {
           position: absolute;
-          inset: 10px;
-          border-radius: 3px;
-          overflow: hidden;
-          background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.28) 50%, transparent 60%);
-          background-size: 250% 100%;
-          pointer-events: none;
-        }
-
-        .ep-frame-seam {
-          position: absolute;
-          left: 0; top: 0;
-          width: 130px;
-          height: 100%;
-          pointer-events: none;
-          z-index: 1;
-        }
-        @media(max-width:900px){ .ep-frame-seam { display: none; } }
-
-        .ep-frame-ribbon {
-          position: absolute;
-          top: 1.75rem;
-          right: 1.75rem;
-          z-index: 3;
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          background: linear-gradient(135deg, var(--gold), #b8860b);
-          color: #fff;
-          font-size: 0.62rem;
-          font-weight: 600;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          padding: 0.5rem 1.1rem;
-          border-radius: 3px;
-          box-shadow: 0 8px 24px -6px rgba(201,150,10,0.65);
-          opacity: 0;
-        }
-        .ep-ready .ep-frame-ribbon { animation: fadeIn 0.8s ease 0.5s forwards; }
-        .ep-frame-ribbon::before {
-          content: '';
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: #fff;
-          animation: pulseDot 1.8s infinite;
-        }
-
-        /* ═══════════════════════════════
-           DETAILS STRIP (below the fold)
-        ═══════════════════════════════ */
-        .ep-detail {
-          position: relative;
-          background: var(--cream-deep);
-          padding: 3.5rem 6rem;
-          border-top: 1.5px solid var(--divider);
-          z-index: 1;
-        }
-        @media(max-width:900px){ .ep-detail { padding: 2.5rem 1.75rem; } }
-
-        .ep-detail-label {
-          font-size: .58rem;
-          font-weight: 600;
-          letter-spacing: .2em;
-          text-transform: uppercase;
-          color: var(--blue);
-          display: flex;
-          align-items: center;
-          gap: .5rem;
-          margin-bottom: .6rem;
-        }
-        .ep-detail-label::before {
-          content: '';
-          display: inline-block;
-          width: 1.5rem; height: 2px;
-          background: var(--gold);
-        }
-
-        .ep-detail-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.9rem;
-          font-weight: 700;
-          color: var(--ink);
-          margin-bottom: 0.6rem;
-        }
-
-        .ep-detail-text {
-          font-size: 0.9rem;
-          line-height: 1.8;
-          color: var(--ink);
-          font-weight: 400;
-          max-width: 70ch;
-        }
-
-        .ep-cards {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.25rem;
-          margin-top: 2rem;
-        }
-        @media(max-width:900px){ .ep-cards { grid-template-columns: 1fr; } }
-
-        .ep-card {
-          background: #fff;
-          border: 1px solid var(--divider);
-          border-top: 3px solid var(--gold);
-          border-radius: 6px;
-          padding: 1.5rem 1.4rem;
-          transition: transform .3s ease, box-shadow .3s ease;
-        }
-        .ep-card:hover { transform: translateY(-5px); box-shadow: 0 22px 36px -22px rgba(58,79,216,0.5); }
-        .ep-card-icon {
-          width: 42px; height: 42px;
-          border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
-          background: linear-gradient(135deg, var(--blue-mid), var(--blue));
-          color: #fff;
-          margin-bottom: 1rem;
-        }
-        .ep-card-label {
-          font-size: 0.58rem;
-          font-weight: 600;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: var(--blue);
-          margin-bottom: 0.35rem;
-        }
-        .ep-card-value {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.3rem;
-          font-weight: 700;
-          line-height: 1.25;
-          color: var(--ink);
-        }
-
-        /* ═══════════════════════════════
-           PAST EVENTS
-        ═══════════════════════════════ */
-        .ep-past {
-          position: relative;
-          background: var(--cream);
-          padding: 4rem 6rem;
-          border-top: 1.5px solid var(--divider);
-          z-index: 1;
-        }
-        @media(max-width:900px){ .ep-past { padding: 2.5rem 1.75rem; } }
-
-        .ep-past-card {
-          margin-top: 1.75rem;
-          display: grid;
-          grid-template-columns: 1fr 1.1fr;
-          background: #fff;
-          border: 1px solid var(--divider);
-          border-radius: 8px;
-          overflow: hidden;
-          box-shadow: 0 30px 50px -35px rgba(17,24,39,0.45);
-        }
-        @media(max-width:900px){ .ep-past-card { grid-template-columns: 1fr; } }
-
-        .ep-past-media { position: relative; min-height: 320px; background: var(--ink); overflow: hidden; }
-        .ep-past-media img {
-          position: absolute; inset: 0;
-          width: 100%; height: 100%;
-          object-fit: cover;
-          transition: transform 1.2s ease;
-        }
-        .ep-past-card:hover .ep-past-media img { transform: scale(1.05); }
-        .ep-past-media::after {
-          content: '';
-          position: absolute; inset: 0;
-          background: linear-gradient(180deg, rgba(17,24,39,0) 50%, rgba(17,24,39,0.55) 100%);
-        }
-        .ep-past-tag {
-          position: absolute;
-          top: 1.25rem; left: 1.25rem;
+          right: 7%;
+          bottom: 42px;
           z-index: 2;
-          background: rgba(17,24,39,0.75);
-          color: #fff;
-          font-size: 0.58rem;
-          font-weight: 600;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          padding: 0.4rem 0.9rem;
-          border-radius: 3px;
-        }
-        .ep-past-body {
-          padding: 2.5rem 2.25rem;
           display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-        .ep-past-title {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.9rem;
+          align-items: center;
+          gap: 10px;
+          color: var(--ministry-blue);
+          font-size: 10px;
           font-weight: 700;
-          line-height: 1.1;
-          margin-bottom: 0.75rem;
+          letter-spacing: .16em;
+          text-transform: uppercase;
         }
-        .ep-past-title span { color: var(--blue); font-style: italic; }
-        .ep-past-text { font-size: 0.9rem; line-height: 1.8; color: var(--ink); }
 
-        /* ─── RESPONSIVE ─── */
-        @media(max-width:900px){
-          .scroll-animate-right:not(.visible) { transform: translateX(0); }
-          .scroll-animate-left:not(.visible) { transform: translateX(0); }
+        .he-image-caption::before {
+          width: 25px;
+          height: 1px;
+          background: var(--ministry-gold);
+          content: "";
+        }
+
+        @keyframes heFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-9px); }
+        }
+
+        /* Shared section headings */
+        .he-section {
+          padding: 100px 0;
+        }
+
+        .he-section-heading {
+          max-width: 720px;
+        }
+
+        .he-section-title {
+          margin: 0;
+          color: var(--ink);
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: clamp(34px, 3.6vw, 46px);
+          font-weight: 600;
+          letter-spacing: -.035em;
+          line-height: 1.18;
+        }
+
+        .he-section-title span {
+          color: var(--ministry-blue);
+        }
+
+        .he-section-intro {
+          max-width: 690px;
+          margin: 17px 0 0;
+          color: var(--muted);
+          font-size: 15px;
+          line-height: 1.85;
+        }
+
+        /* Schedule */
+        .he-schedule-section {
+          position: relative;
+          background: #fff;
+        }
+
+        .he-schedule-topline {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 30px;
+        }
+
+        .he-schedule-note {
+          max-width: 250px;
+          padding: 16px 20px;
+          border-top: 2px solid var(--ministry-gold);
+          background: var(--paper-soft);
+          color: #6c7377;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .he-schedule-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 18px;
+          margin-top: 52px;
+        }
+
+        .he-schedule-card {
+          position: relative;
+          min-height: 260px;
+          padding: 27px 23px 25px;
+          border: 1px solid var(--line);
+          background: #fff;
+          transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+        }
+
+        .he-schedule-card:hover {
+          transform: translateY(-5px);
+          border-color: rgba(191,157,94,.75);
+          box-shadow: 0 18px 38px rgba(23, 47, 57, .08);
+        }
+
+        .he-card-icon {
+          display: grid;
+          width: 46px;
+          height: 46px;
+          place-items: center;
+          margin-bottom: 25px;
+          background: var(--ministry-blue-soft);
+          color: var(--ministry-blue);
+        }
+
+        .he-card-date {
+          margin: 0 0 9px;
+          color: var(--ministry-gold);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .13em;
+          text-transform: uppercase;
+        }
+
+        .he-card-title {
+          margin: 0;
+          color: var(--ink);
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: 21px;
+          font-weight: 600;
+          line-height: 1.3;
+        }
+
+        .he-card-time {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 17px 0 0;
+          color: #70787d;
+          font-size: 12px;
+        }
+
+        .he-card-time svg {
+          color: var(--ministry-blue);
+        }
+
+        .he-card-period {
+          display: block;
+          margin: 5px 0 0 28px;
+          color: #9a9fa2;
+          font-size: 11px;
+        }
+
+        .he-venue-strip {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          margin-top: 34px;
+          padding: 22px 25px;
+          background: var(--paper-soft);
+          border-left: 3px solid var(--ministry-gold);
+        }
+
+        .he-venue-label {
+          display: block;
+          margin-bottom: 5px;
+          color: #858c90;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .15em;
+          text-transform: uppercase;
+        }
+
+        .he-venue-name {
+          color: var(--ink);
+          font-size: 14px;
+          font-weight: 600;
+        }
+
+        /* Past events */
+        .he-past-section {
+          background: var(--paper-soft);
+          border-top: 1px solid #edf0f1;
+        }
+
+        .he-past-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 30px;
+        }
+
+        .he-past-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 30px;
+          margin-top: 48px;
+        }
+
+        .he-past-card {
+          min-width: 0;
+          background: #fff;
+          box-shadow: 0 8px 30px rgba(25, 43, 52, .045);
+        }
+
+        .he-past-media {
+          position: relative;
+          overflow: hidden;
+          aspect-ratio: 16 / 9;
+          background: #e8edef;
+        }
+
+        .he-past-media img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform .8s cubic-bezier(.2,.75,.25,1);
+        }
+
+        .he-past-card:hover .he-past-media img {
+          transform: scale(1.045);
+        }
+
+        .he-past-tag {
+          position: absolute;
+          top: 18px;
+          left: 18px;
+          padding: 8px 12px;
+          background: rgba(255,255,255,.94);
+          color: var(--ministry-blue);
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: .14em;
+          text-transform: uppercase;
+        }
+
+        .he-past-body {
+          padding: 25px 28px 30px;
+        }
+
+        .he-past-title {
+          margin: 0;
+          color: var(--ink);
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: 27px;
+          font-weight: 600;
+          line-height: 1.25;
+        }
+
+        .he-past-title span {
+          color: var(--ministry-blue);
+          font-style: italic;
+        }
+
+        .he-past-text {
+          max-width: 620px;
+          margin: 12px 0 0;
+          color: var(--muted);
+          font-size: 13px;
+          line-height: 1.85;
+        }
+
+        .he-bottom-invite {
+          padding: 65px 0;
+          background: var(--ministry-blue);
+          color: #fff;
+        }
+
+        .he-bottom-invite-inner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 30px;
+        }
+
+        .he-bottom-invite h2 {
+          margin: 0;
+          color: #fff;
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: clamp(27px, 3vw, 38px);
+          font-weight: 600;
+          line-height: 1.2;
+        }
+
+        .he-bottom-invite p {
+          max-width: 580px;
+          margin: 10px 0 0;
+          color: rgba(255,255,255,.78);
+          font-size: 13px;
+          line-height: 1.8;
+        }
+
+        .he-bottom-invite .he-button {
+          flex: 0 0 auto;
+          border-color: var(--ministry-gold);
+          background: var(--ministry-gold);
+          color: #1d2529 !important;
+        }
+
+        .he-bottom-invite .he-button:hover {
+          border-color: #d0b47f;
+          background: #d0b47f;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+          .he-hero {
+            grid-template-columns: minmax(0, 1fr) minmax(340px, .85fr);
+          }
+
+          .he-hero-copy {
+            padding-left: 42px;
+            padding-right: 35px;
+          }
+
+          .he-schedule-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 820px) {
+          .he-container {
+            width: min(100% - 40px, 680px);
+          }
+
+          .he-hero {
+            grid-template-columns: 1fr;
+          }
+
+          .he-hero-copy {
+            order: 2;
+            padding: 62px 30px 70px;
+          }
+
+          .he-hero-media {
+            order: 1;
+            min-height: 500px;
+            padding: 65px 30px;
+          }
+
+          .he-image-frame {
+            width: min(76%, 390px);
+          }
+
+          .he-section {
+            padding: 75px 0;
+          }
+
+          .he-schedule-topline,
+          .he-past-header {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .he-schedule-note {
+            max-width: 480px;
+          }
+
+          .he-bottom-invite-inner {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+        }
+
+        @media (max-width: 560px) {
+          .he-container {
+            width: calc(100% - 36px);
+          }
+
+          .he-hero-copy {
+            padding: 48px 20px 56px;
+          }
+
+          .he-hero-media {
+            min-height: 420px;
+            padding: 50px 24px;
+          }
+
+          .he-image-frame {
+            width: min(82%, 330px);
+          }
+
+          .he-display {
+            font-size: clamp(39px, 12vw, 54px);
+          }
+
+          .he-lead,
+          .he-hero-description {
+            font-size: 14px;
+          }
+
+          .he-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+          }
+
+          .he-actions {
+            flex-direction: column;
+          }
+
+          .he-button {
+            width: 100%;
+          }
+
+          .he-schedule-grid,
+          .he-past-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .he-schedule-card {
+            min-height: 220px;
+          }
+
+          .he-venue-strip {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .he-past-body {
+            padding: 22px 20px 25px;
+          }
+
+          .he-bottom-invite {
+            padding: 50px 0;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .ep-flyer, .ep-count-box::after, .ep-notice-dot { animation: none !important; }
+          .hgbmi-events *,
+          .hgbmi-events *::before,
+          .hgbmi-events *::after {
+            scroll-behavior: auto !important;
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+          }
+
+          .he-reveal {
+            opacity: 1;
+            transform: none;
+          }
         }
       `}</style>
 
-      <div className={`ep ${ready ? "ep-ready" : ""}`}>
-        {/* SPARKLE CONTAINER - COLOR CHANGING SPARKLES */}
-        <div className="sparkle-container">
-          <div className="sparkle sparkle-1 sparkle-sm"></div>
-          <div className="sparkle sparkle-3 sparkle-lg"></div>
-          <div className="sparkle sparkle-4 sparkle-sm"></div>
-          <div className="sparkle sparkle-5 sparkle-lg"></div>
-          <div className="sparkle sparkle-6 sparkle-sm"></div>
-          <div className="sparkle sparkle-8 sparkle-lg"></div>
-          <div className="sparkle sparkle-9 sparkle-sm"></div>
-          <div className="sparkle sparkle-10 sparkle-lg"></div>
-          <div className="sparkle sparkle-11 sparkle-sm"></div>
-          <div className="sparkle sparkle-13 sparkle-lg"></div>
-          <div className="sparkle sparkle-14 sparkle-sm"></div>
-          <div className="sparkle sparkle-15 sparkle-lg"></div>
-          <div className="sparkle sparkle-16 sparkle-sm"></div>
-          <div className="sparkle sparkle-18 sparkle-lg"></div>
-          <div className="sparkle sparkle-19 sparkle-sm"></div>
-          <div className="sparkle sparkle-20 sparkle-lg"></div>
-
-          <div className="sparkle sparkle-3 sparkle-reverse sparkle-lg"></div>
-          <div className="sparkle sparkle-8 sparkle-reverse sparkle-sm"></div>
-          <div className="sparkle sparkle-13 sparkle-reverse sparkle-lg"></div>
-          <div className="sparkle sparkle-18 sparkle-reverse sparkle-sm"></div>
-        </div>
-
+      <div className="hgbmi-events">
         <Navbar />
 
-        {/* ══ TOP: MOST RECENT EVENT (NOW PAST) STORY + FLYER ══ */}
-        <section className="ep-main">
-          {/* Story panel */}
-          <div
-            ref={storyRef}
-            className={`ep-story scroll-animate ${isVisible.story ? "visible" : ""}`}
+        <main>
+          {/* Main event introduction and flyer */}
+          <section className="he-hero">
+            <div
+              ref={(element) => registerSection(element, "story")}
+              className={`he-hero-copy he-reveal ${
+                visibleSections.story ? "is-visible" : ""
+              }`}
+            >
+              <div className="he-hero-copy-inner">
+                <p className="he-eyebrow">
+                  Hour of Grace Believers Ministry International
+                </p>
+
+                <h1 className="he-display he-hero-title">
+                  Gather in faith.
+                  <br />
+                  Celebrate <em>together.</em>
+                  <br />
+                  <em>{EVENT.title}</em>
+                </h1>
+
+                <p className="he-hero-description">{EVENT.tagline}</p>
+
+                <div className="he-event-callout">
+                  <span className="he-callout-mark">
+                    <CalendarIcon />
+                  </span>
+                  <p>
+                    <strong>You are warmly invited.</strong> Join the HGBMI
+                    family from 24th to 31st December. Everyone is welcome.
+                  </p>
+                </div>
+
+                <div className="he-meta">
+                  <div className="he-meta-item">
+                    <span className="he-meta-label">Category</span>
+                    <span className="he-meta-value">{EVENT.category}</span>
+                  </div>
+                  <div className="he-meta-item">
+                    <span className="he-meta-label">Date</span>
+                    <span className="he-meta-value">{EVENT.dateLabel}</span>
+                  </div>
+                  <div className="he-meta-item">
+                    <span className="he-meta-label">Status</span>
+                    <span className="he-meta-value">Upcoming</span>
+                  </div>
+                </div>
+
+                <div className="he-actions">
+                  <a href="#event-details" className="he-button">
+                    View the schedule <ArrowIcon />
+                  </a>
+                  <a href="#past-events" className="he-button he-button-outline">
+                    Past gatherings
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div
+              ref={(element) => registerSection(element, "flyer")}
+              className={`he-hero-media he-reveal ${
+                visibleSections.flyer ? "is-visible" : ""
+              }`}
+            >
+              <div className="he-image-frame">
+                <img
+                  src={EVENT.image}
+                  alt={`${EVENT.title} event flyer`}
+                  className="he-event-image"
+                />
+              </div>
+              <span className="he-image-caption">A season of celebration</span>
+            </div>
+          </section>
+
+          {/* Event schedule */}
+          <section
+            id="event-details"
+            ref={(element) => registerSection(element, "schedule")}
+            className={`he-section he-schedule-section he-reveal ${
+              visibleSections.schedule ? "is-visible" : ""
+            }`}
           >
-            <div className="ep-story-inner">
-              <p className="ep-eyebrow">Hour of Grace Believers Ministry International</p>
-              <h1 className="ep-title">
-                Past <span className="t-blue">Event</span><br />
-                <span className="t-gold">{EVENT.title}</span>
-              </h1>
-              <p className="ep-desc">{EVENT.tagline}</p>
-
-              <div className="ep-notice">
-                <span className="ep-notice-dot" />
-                <span className="ep-notice-text">
-                  <b>Stay tuned</b> — our next event will be announced soon.
-                </span>
-              </div>
-
-              <div className="ep-meta">
-                <div className="ep-meta-item">
-                  <span className="ep-meta-label">Category</span>
-                  <span className="ep-meta-value">{EVENT.category}</span>
+            <div className="he-container">
+              <div className="he-schedule-topline">
+                <div className="he-section-heading">
+                  <p className="he-eyebrow">Be part of the celebration</p>
+                  <h2 className="he-section-title">
+                    Christmas <span>Schedule</span>
+                  </h2>
+                  <p className="he-section-intro">
+                    Make plans to worship, celebrate, and fellowship with us.
+                    Here are the scheduled gatherings for this Christmas season.
+                  </p>
                 </div>
-                <div className="ep-meta-item">
-                  <span className="ep-meta-label">Date</span>
-                  <span className="ep-meta-value">{EVENT.dateLabel}</span>
-                </div>
-                <div className="ep-meta-item">
-                  <span className="ep-meta-label">Status</span>
-                  <span className="ep-meta-value">Past Event</span>
+
+                <div className="he-schedule-note">
+                  Please take note of each gathering's date and starting time.
+                  We look forward to welcoming you.
                 </div>
               </div>
 
-              <div className="ep-actions">
-                <a href="#event-details" className="ep-btn ep-btn-primary">
-                  Event Details
+              <div className="he-schedule-grid">
+                {SCHEDULE.map((item) => (
+                  <article className="he-schedule-card" key={item.title}>
+                    <div className="he-card-icon">
+                      <CalendarIcon />
+                    </div>
+                    <p className="he-card-date">
+                      {item.weekday}, {item.date}
+                    </p>
+                    <h3 className="he-card-title">{item.title}</h3>
+                    <p className="he-card-time">
+                      <ClockIcon />
+                      {item.time}
+                    </p>
+                    <span className="he-card-period">{item.period}</span>
+                  </article>
+                ))}
+              </div>
+
+              <div className="he-venue-strip">
+                <div>
+                  <span className="he-venue-label">Venue</span>
+                  <span className="he-venue-name">{EVENT.venue}</span>
+                </div>
+                <a href="#past-events" className="he-button he-button-outline">
+                  Explore past events <ArrowIcon />
                 </a>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Flyer panel */}
-          <div
-            ref={imageRef}
-            className={`ep-frame scroll-animate-scale ${isVisible.image ? "visible" : ""}`}
+          {/* Past events gallery */}
+          <section
+            id="past-events"
+            ref={(element) => registerSection(element, "past")}
+            className={`he-section he-past-section he-reveal ${
+              visibleSections.past ? "is-visible" : ""
+            }`}
           >
-            <div
-              className="ep-frame-bg"
-              style={{ backgroundImage: `url(${EVENT.image})` }}
-            />
-            <div className="ep-frame-glow" />
-
-            <svg
-              className="ep-frame-seam"
-              viewBox="0 0 130 700"
-              preserveAspectRatio="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient id="epSeam" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%"  stopColor="#5B76EC" />
-                  <stop offset="55%" stopColor="#3A4FD8" />
-                  <stop offset="100%" stopColor="#1E2D9E" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path d="M0 0 L90 0 L20 700 L0 700 Z" fill="url(#epSeam)" />
-              <path d="M0 0 L34 0 L6 700 L0 700 Z" fill="rgba(255,255,255,0.22)" />
-            </svg>
-
-            <span className="ep-frame-ribbon">Past Event</span>
-
-            <div className="ep-flyer">
-              <img
-                src={EVENT.image}
-                alt={`${EVENT.title} — past event flyer`}
-                className="ep-flyer-img"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* ══ DETAILS ══ */}
-        <section
-          id="event-details"
-          ref={detailRef}
-          className={`ep-detail scroll-animate ${isVisible.detail ? "visible" : ""}`}
-        >
-          <p className="ep-detail-label">Event Recap</p>
-          <h2 className="ep-detail-title">Event Details</h2>
-          <p className="ep-detail-text">
-            The family of Hour of Grace Believers Ministry International came
-            together for a time of worship, the Word, and fellowship. Thank you
-            to everyone who joined us — we look forward to gathering with you
-            again soon.
-          </p>
-
-          <div className="ep-cards">
-            <div className="ep-card">
-              <div className="ep-card-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
+            <div className="he-container">
+              <div className="he-past-header">
+                <div className="he-section-heading">
+                  <p className="he-eyebrow">Memories and testimonies</p>
+                  <h2 className="he-section-title">
+                    A look <span>back</span>
+                  </h2>
+                  <p className="he-section-intro">
+                    Every gathering is an opportunity to grow in faith,
+                    strengthen relationships, and celebrate God's grace.
+                    Here are a few moments from our previous events.
+                  </p>
+                </div>
               </div>
-              <p className="ep-card-label">Date</p>
-              <p className="ep-card-value">{EVENT.dateLabel}</p>
-            </div>
 
-            <div className="ep-card">
-              <div className="ep-card-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-              </div>
-              <p className="ep-card-label">Time</p>
-              <p className="ep-card-value">{EVENT.timeLabel}</p>
-            </div>
-
-            <div className="ep-card">
-              <div className="ep-card-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </div>
-              <p className="ep-card-label">Venue</p>
-              <p className="ep-card-value">{EVENT.venue}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* ══ PAST EVENTS ══ */}
-        <section
-          ref={pastRef}
-          className={`ep-past scroll-animate ${isVisible.past ? "visible" : ""}`}
-        >
-          <p className="ep-detail-label">Gathered Moments</p>
-          <h2 className="ep-detail-title">A Look Back</h2>
-
-          {PAST_EVENTS.map((ev) => (
-            <div className="ep-past-card" key={ev.title + ev.accent}>
-              <div className="ep-past-media">
-                <img src={ev.image} alt={ev.alt} />
-                <span className="ep-past-tag">{ev.tag}</span>
-              </div>
-              <div className="ep-past-body">
-                <h3 className="ep-past-title">
-                  {ev.title} <span>{ev.accent}</span>
-                </h3>
-                <p className="ep-past-text">{ev.text}</p>
+              <div className="he-past-grid">
+                {PAST_EVENTS.map((event) => (
+                  <article
+                    className="he-past-card"
+                    key={`${event.title}-${event.accent}`}
+                  >
+                    <div className="he-past-media">
+                      <img src={event.image} alt={event.alt} loading="lazy" />
+                      <span className="he-past-tag">{event.tag}</span>
+                    </div>
+                    <div className="he-past-body">
+                      <h3 className="he-past-title">
+                        {event.title} <span>{event.accent}</span>
+                      </h3>
+                      <p className="he-past-text">{event.text}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
-          ))}
-        </section>
+          </section>
+
+          {/* Closing invitation */}
+          <section className="he-bottom-invite">
+            <div className="he-container he-bottom-invite-inner">
+              <div>
+                <h2>There is a place for you at HGBMI.</h2>
+                <p>
+                  Come and experience worship, the Word, and genuine Christian
+                  fellowship. We would be delighted to welcome you.
+                </p>
+              </div>
+              <a href="#event-details" className="he-button">
+                See event schedule <ArrowIcon />
+              </a>
+            </div>
+          </section>
+        </main>
 
         <Footer />
       </div>
     </>
-  )
+  );
 }
